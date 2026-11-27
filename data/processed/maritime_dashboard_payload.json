@@ -1,0 +1,4840 @@
+{
+  "metadata": {
+    "project": "Observatoire Numérique du Gabon — Mission N°2",
+    "title": "Radar Maritime (AIS), Activité Portuaire & Observatoire des Matières Premières",
+    "author_profile": "Master 2 MIASHS — Data Science, Géomatique SIG & Full-Stack",
+    "generated_at": "2025-12-31T18:00:00Z",
+    "crs": "EPSG:4326 (WGS84)"
+  },
+  "kpis_realtime": {
+    "active_vessels_count": 30,
+    "owendo_vessels_count": 20,
+    "port_gentil_vessels_count": 10,
+    "total_hydrostatic_cargo_tonnes": 1030401.0,
+    "total_active_cargo_value_bn_xaf": 256.88,
+    "mean_anchorage_wait_hours": 17.1,
+    "mean_ifpp_owendo": 61.7,
+    "mean_ifpp_port_gentil": 71.3,
+    "latest_manganese_44_usd_t": 213.73,
+    "latest_manganese_44_usd_dmtu": 5.15,
+    "latest_brent_usd_bbl": 72.76,
+    "latest_rabi_light_usd_bbl": 71.76,
+    "latest_okoume_eur_m3": 714.23,
+    "latest_bdi_index": 1359.0,
+    "latest_usd_xaf": 598.53
+  },
+  "econometric_model": {
+    "model_name": "Modèle Log-Linéaire d'Élasticité des Recettes d'Exportation (OLS MIASHS)",
+    "equation_latex": "\\ln(R_t) = \\beta_0 + \\beta_{\\text{Mn}}\\ln(P_{\\text{Mn},t}) + \\beta_{\\text{Oil}}\\ln(P_{\\text{Brent},t}) + \\beta_{\\text{Wood}}\\ln(P_{\\text{Okoumé},t}) + \\beta_{\\text{Calls}}\\ln(N_{\\text{AIS},t}) + \\beta_{\\text{BDI}}\\ln(\\text{BDI}_t) + \\varepsilon_t",
+    "observations_months": 72,
+    "r_squared": 0.9875,
+    "adj_r_squared": 0.9865,
+    "rmse_log": 0.0354,
+    "coefficients": [
+      {
+        "parameter": "intercept",
+        "label": "Constante structurelle (β₀)",
+        "estimate": -6.4534,
+        "std_error": 1.2448,
+        "t_stat": -5.18,
+        "significant_95": true
+      },
+      {
+        "parameter": "elasticity_manganese_price",
+        "label": "Cours Manganèse 44% Mn (β_Mn)",
+        "estimate": 0.3579,
+        "std_error": 0.0369,
+        "t_stat": 9.69,
+        "significant_95": true
+      },
+      {
+        "parameter": "elasticity_brent_price",
+        "label": "Cours Pétrole Brent/Rabi (β_Oil)",
+        "estimate": 0.6434,
+        "std_error": 0.0246,
+        "t_stat": 26.1,
+        "significant_95": true
+      },
+      {
+        "parameter": "elasticity_okoume_price",
+        "label": "Cours Bois Okoumé transformé (β_Wood)",
+        "estimate": 1.0625,
+        "std_error": 0.2075,
+        "t_stat": 5.12,
+        "significant_95": true
+      },
+      {
+        "parameter": "elasticity_vessel_calls",
+        "label": "Volume d'escales navires AIS (β_Calls)",
+        "estimate": 0.2358,
+        "std_error": 0.0599,
+        "t_stat": 3.94,
+        "significant_95": true
+      },
+      {
+        "parameter": "elasticity_bdi_freight",
+        "label": "Indice Fret Maritime BDI (β_BDI)",
+        "estimate": -0.0344,
+        "std_error": 0.0237,
+        "t_stat": -1.45,
+        "significant_95": false
+      }
+    ],
+    "baseline_monthly_averages_2025": {
+      "manganese_44_usd_t": 223.06,
+      "rabi_light_usd_bbl": 75.83,
+      "brent_crude_usd_bbl": 76.92,
+      "okoume_sawn_eur_m3": 709.14,
+      "total_vessel_calls": 135.8,
+      "baltic_dry_index": 1738.0,
+      "usd_xaf_rate": 603.62,
+      "monthly_revenue_bn_xaf": 467.66,
+      "annual_revenue_bn_xaf": 5612.0,
+      "manganese_revenue_share_pct": 24.9,
+      "oil_revenue_share_pct": 61.5,
+      "wood_revenue_share_pct": 13.6
+    }
+  },
+  "destination_breakdown": [
+    {
+      "destination_region": "Chine",
+      "vessel_count": 12,
+      "total_cargo_tonnes": 585782.0,
+      "total_value_bn_xaf": 101.76
+    },
+    {
+      "destination_region": "Europe",
+      "vessel_count": 8,
+      "total_cargo_tonnes": 232523.0,
+      "total_value_bn_xaf": 93.32
+    },
+    {
+      "destination_region": "Inde",
+      "vessel_count": 4,
+      "total_cargo_tonnes": 179554.0,
+      "total_value_bn_xaf": 48.75
+    },
+    {
+      "destination_region": "Afrique",
+      "vessel_count": 6,
+      "total_cargo_tonnes": 32542.0,
+      "total_value_bn_xaf": 13.05
+    }
+  ],
+  "vessel_type_breakdown": [
+    {
+      "vessel_type": "Minéralier (Bulk Carrier)",
+      "vessel_count": 13,
+      "mean_delta_draft_m": 6.78,
+      "mean_tpc": 67.0,
+      "total_cargo_tonnes": 577735.0,
+      "total_value_bn_xaf": 73.92,
+      "mean_wait_hours": 22.1
+    },
+    {
+      "vessel_type": "Pétrolier (Crude Oil Tanker)",
+      "vessel_count": 4,
+      "mean_delta_draft_m": 7.22,
+      "mean_tpc": 115.3,
+      "total_cargo_tonnes": 320220.0,
+      "total_value_bn_xaf": 102.05,
+      "mean_wait_hours": 15.5
+    },
+    {
+      "vessel_type": "Porte-conteneurs (Container Ship)",
+      "vessel_count": 8,
+      "mean_delta_draft_m": 3.23,
+      "mean_tpc": 44.8,
+      "total_cargo_tonnes": 111267.0,
+      "total_value_bn_xaf": 75.58,
+      "mean_wait_hours": 18.9
+    },
+    {
+      "vessel_type": "Centrale Flottante (Powership Karpowership)",
+      "vessel_count": 3,
+      "mean_delta_draft_m": 1.83,
+      "mean_tpc": 28.6,
+      "total_cargo_tonnes": 16509.0,
+      "total_value_bn_xaf": 4.15,
+      "mean_wait_hours": 0.0
+    },
+    {
+      "vessel_type": "Ravitailleur Offshore (PSV/AHTS)",
+      "vessel_count": 2,
+      "mean_delta_draft_m": 1.88,
+      "mean_tpc": 12.9,
+      "total_cargo_tonnes": 4670.0,
+      "total_value_bn_xaf": 1.18,
+      "mean_wait_hours": 5.8
+    }
+  ],
+  "terminals": [
+    {
+      "terminal_id": "OWD-PMO",
+      "name": "Port Minéralier d'Owendo (PMO - COMILOG / Eramet)",
+      "city": "Owendo (Grand Libreville)",
+      "hub": "Owendo",
+      "operator": "COMILOG / Eramet & OPRAG",
+      "primary_cargo": "Minerai de Manganèse (Moanda) & Silico-Manganèse",
+      "max_draft_m": 13.5,
+      "num_berths": 3,
+      "berth_occupancy_ratio": 0.78,
+      "mean_wait_hours": 24.5,
+      "ref_wait_hours": 36.0,
+      "handling_rate_tph": 2850.0,
+      "max_handling_rate_tph": 3400.0,
+      "annual_throughput_mt": 7.4,
+      "water_density_t_m3": 1.018,
+      "center_lat": 0.2815,
+      "center_lon": 9.5125,
+      "erlang_c_wait_prob": 0.615,
+      "wait_penalty_factor": 0.751,
+      "efficiency_factor": 0.952,
+      "congestion_factor": 0.866,
+      "ifpp_score": 61.9,
+      "ifpp_regime": "Tension Capacitaire / Congestion"
+    },
+    {
+      "terminal_id": "OWD-NOIP",
+      "name": "Nouveau Port International d'Owendo (NOIP - Arise P&L)",
+      "city": "Owendo (Grand Libreville)",
+      "hub": "Owendo",
+      "operator": "Owendo Mineral Port (OMP) / Arise Ports & Logistics",
+      "primary_cargo": "Manganèse (NGM/CICMHZ), Bois ZES Nkok, Clinker & Vracs",
+      "max_draft_m": 14.0,
+      "num_berths": 4,
+      "berth_occupancy_ratio": 0.74,
+      "mean_wait_hours": 19.2,
+      "ref_wait_hours": 36.0,
+      "handling_rate_tph": 3100.0,
+      "max_handling_rate_tph": 3500.0,
+      "annual_throughput_mt": 4.9,
+      "water_density_t_m3": 1.018,
+      "center_lat": 0.272,
+      "center_lon": 9.524,
+      "erlang_c_wait_prob": 0.493,
+      "wait_penalty_factor": 0.799,
+      "efficiency_factor": 0.967,
+      "congestion_factor": 0.88,
+      "ifpp_score": 68.0,
+      "ifpp_regime": "Flux Soutenu / Vigilance Rade"
+    },
+    {
+      "terminal_id": "OWD-OCT",
+      "name": "Port Commercial d'Owendo (OCT - Terminal Conteneurs)",
+      "city": "Owendo (Grand Libreville)",
+      "hub": "Owendo",
+      "operator": "Owendo Container Terminal (AGL / OPRAG)",
+      "primary_cargo": "Conteneurs EVP, Bois scié/placage Okoumé (Nkok), Marchandises générales",
+      "max_draft_m": 12.5,
+      "num_berths": 3,
+      "berth_occupancy_ratio": 0.81,
+      "mean_wait_hours": 27.8,
+      "ref_wait_hours": 36.0,
+      "handling_rate_tph": 1650.0,
+      "max_handling_rate_tph": 2100.0,
+      "annual_throughput_mt": 2.8,
+      "water_density_t_m3": 1.018,
+      "center_lat": 0.291,
+      "center_lon": 9.4985,
+      "erlang_c_wait_prob": 0.664,
+      "wait_penalty_factor": 0.723,
+      "efficiency_factor": 0.935,
+      "congestion_factor": 0.856,
+      "ifpp_score": 57.8,
+      "ifpp_regime": "Tension Capacitaire / Congestion"
+    },
+    {
+      "terminal_id": "OWD-RADE",
+      "name": "Rade de Mouillage & Zone de Transbordement Estuaire du Komo",
+      "city": "Estuaire du Komo (Owendo / Pointe Denis)",
+      "hub": "Owendo",
+      "operator": "Capitainerie OPRAG / Marine Marchande",
+      "primary_cargo": "Mouillage d'attente AIS & Allègement Capesize/Panamax",
+      "max_draft_m": 17.5,
+      "num_berths": 8,
+      "berth_occupancy_ratio": 0.68,
+      "mean_wait_hours": 31.4,
+      "ref_wait_hours": 40.0,
+      "handling_rate_tph": 2200.0,
+      "max_handling_rate_tph": 3000.0,
+      "annual_throughput_mt": 6.2,
+      "water_density_t_m3": 1.02,
+      "center_lat": 0.264,
+      "center_lon": 9.442,
+      "erlang_c_wait_prob": 0.24,
+      "wait_penalty_factor": 0.719,
+      "efficiency_factor": 0.917,
+      "congestion_factor": 0.898,
+      "ifpp_score": 59.2,
+      "ifpp_regime": "Tension Capacitaire / Congestion"
+    },
+    {
+      "terminal_id": "POG-CAPLOPEZ",
+      "name": "Terminal Pétrolier & Gazier du Cap Lopez (Perenco / Assala)",
+      "city": "Port-Gentil (Cap Lopez - Ogooué-Maritime)",
+      "hub": "Port-Gentil",
+      "operator": "Perenco Oil & Gas Gabon / Assala Energy",
+      "primary_cargo": "Pétrole Brut (Rabi Light, Mandji) & Unité FLNG GNL Cap Lopez",
+      "max_draft_m": 21.0,
+      "num_berths": 3,
+      "berth_occupancy_ratio": 0.71,
+      "mean_wait_hours": 15.6,
+      "ref_wait_hours": 36.0,
+      "handling_rate_tph": 5400.0,
+      "max_handling_rate_tph": 6200.0,
+      "annual_throughput_mt": 9.8,
+      "water_density_t_m3": 1.025,
+      "center_lat": -0.633,
+      "center_lon": 8.718,
+      "erlang_c_wait_prob": 0.507,
+      "wait_penalty_factor": 0.834,
+      "efficiency_factor": 0.962,
+      "congestion_factor": 0.889,
+      "ifpp_score": 71.3,
+      "ifpp_regime": "Flux Soutenu / Vigilance Rade"
+    },
+    {
+      "terminal_id": "POG-MOLE",
+      "name": "Port en Eau Profonde & Base Offshore de Port-Gentil",
+      "city": "Port-Gentil (Baie du Cap Lopez)",
+      "hub": "Port-Gentil",
+      "operator": "OPRAG / Logistique Offshore & Pêche Industrielle",
+      "primary_cargo": "Ravitailleurs Offshore (PSV/AHTS), Équipements Pétroliers & Cabotage",
+      "max_draft_m": 11.5,
+      "num_berths": 5,
+      "berth_occupancy_ratio": 0.64,
+      "mean_wait_hours": 11.8,
+      "ref_wait_hours": 30.0,
+      "handling_rate_tph": 980.0,
+      "max_handling_rate_tph": 1300.0,
+      "annual_throughput_mt": 1.6,
+      "water_density_t_m3": 1.024,
+      "center_lat": -0.714,
+      "center_lon": 8.792,
+      "erlang_c_wait_prob": 0.289,
+      "wait_penalty_factor": 0.848,
+      "efficiency_factor": 0.924,
+      "congestion_factor": 0.91,
+      "ifpp_score": 71.3,
+      "ifpp_regime": "Flux Soutenu / Vigilance Rade"
+    }
+  ],
+  "timeseries_2020_2025": [
+    {
+      "date": "2020-01-01",
+      "year": 2020,
+      "month": 1,
+      "period_label": "2020-01",
+      "brent_crude_usd_bbl": 40.09,
+      "rabi_light_usd_bbl": 38.71,
+      "manganese_44_usd_dmtu": 4.32,
+      "manganese_44_usd_t": 179.28,
+      "okoume_sawn_eur_m3": 632.97,
+      "okoume_sawn_usd_m3": 732.66,
+      "baltic_dry_index": 1232.0,
+      "usd_xaf_rate": 566.7,
+      "manganese_export_kt": 673.7,
+      "oil_export_mbbl": 5.64,
+      "wood_export_km3": 98.4,
+      "owendo_vessel_calls": 56,
+      "port_gentil_vessel_calls": 38,
+      "total_vessel_calls": 94,
+      "mean_wait_owendo_hours": 20.5,
+      "mean_wait_port_gentil_hours": 16.1,
+      "manganese_revenue_bn_xaf": 68.45,
+      "oil_revenue_bn_xaf": 123.72,
+      "wood_revenue_bn_xaf": 40.86,
+      "total_export_revenue_bn_xaf": 233.03
+    },
+    {
+      "date": "2020-02-01",
+      "year": 2020,
+      "month": 2,
+      "period_label": "2020-02",
+      "brent_crude_usd_bbl": 37.33,
+      "rabi_light_usd_bbl": 35.92,
+      "manganese_44_usd_dmtu": 4.67,
+      "manganese_44_usd_t": 193.81,
+      "okoume_sawn_eur_m3": 636.16,
+      "okoume_sawn_usd_m3": 725.9,
+      "baltic_dry_index": 1468.0,
+      "usd_xaf_rate": 574.86,
+      "manganese_export_kt": 629.0,
+      "oil_export_mbbl": 5.57,
+      "wood_export_km3": 93.8,
+      "owendo_vessel_calls": 55,
+      "port_gentil_vessel_calls": 37,
+      "total_vessel_calls": 92,
+      "mean_wait_owendo_hours": 20.8,
+      "mean_wait_port_gentil_hours": 15.0,
+      "manganese_revenue_bn_xaf": 70.08,
+      "oil_revenue_bn_xaf": 115.01,
+      "wood_revenue_bn_xaf": 39.14,
+      "total_export_revenue_bn_xaf": 224.23
+    },
+    {
+      "date": "2020-03-01",
+      "year": 2020,
+      "month": 3,
+      "period_label": "2020-03",
+      "brent_crude_usd_bbl": 26.29,
+      "rabi_light_usd_bbl": 25.2,
+      "manganese_44_usd_dmtu": 4.66,
+      "manganese_44_usd_t": 193.39,
+      "okoume_sawn_eur_m3": 639.51,
+      "okoume_sawn_usd_m3": 727.77,
+      "baltic_dry_index": 1580.0,
+      "usd_xaf_rate": 576.41,
+      "manganese_export_kt": 644.6,
+      "oil_export_mbbl": 5.65,
+      "wood_export_km3": 98.6,
+      "owendo_vessel_calls": 56,
+      "port_gentil_vessel_calls": 32,
+      "total_vessel_calls": 88,
+      "mean_wait_owendo_hours": 23.1,
+      "mean_wait_port_gentil_hours": 17.0,
+      "manganese_revenue_bn_xaf": 71.85,
+      "oil_revenue_bn_xaf": 82.07,
+      "wood_revenue_bn_xaf": 41.36,
+      "total_export_revenue_bn_xaf": 195.28
+    },
+    {
+      "date": "2020-04-01",
+      "year": 2020,
+      "month": 4,
+      "period_label": "2020-04",
+      "brent_crude_usd_bbl": 24.0,
+      "rabi_light_usd_bbl": 22.74,
+      "manganese_44_usd_dmtu": 4.58,
+      "manganese_44_usd_t": 190.07,
+      "okoume_sawn_eur_m3": 624.4,
+      "okoume_sawn_usd_m3": 714.4,
+      "baltic_dry_index": 1723.0,
+      "usd_xaf_rate": 573.32,
+      "manganese_export_kt": 583.8,
+      "oil_export_mbbl": 5.6,
+      "wood_export_km3": 86.5,
+      "owendo_vessel_calls": 55,
+      "port_gentil_vessel_calls": 39,
+      "total_vessel_calls": 94,
+      "mean_wait_owendo_hours": 21.8,
+      "mean_wait_port_gentil_hours": 15.4,
+      "manganese_revenue_bn_xaf": 63.62,
+      "oil_revenue_bn_xaf": 73.01,
+      "wood_revenue_bn_xaf": 35.43,
+      "total_export_revenue_bn_xaf": 172.06
+    },
+    {
+      "date": "2020-05-01",
+      "year": 2020,
+      "month": 5,
+      "period_label": "2020-05",
+      "brent_crude_usd_bbl": 30.45,
+      "rabi_light_usd_bbl": 29.66,
+      "manganese_44_usd_dmtu": 4.43,
+      "manganese_44_usd_t": 183.84,
+      "okoume_sawn_eur_m3": 638.1,
+      "okoume_sawn_usd_m3": 725.05,
+      "baltic_dry_index": 1900.0,
+      "usd_xaf_rate": 577.29,
+      "manganese_export_kt": 700.2,
+      "oil_export_mbbl": 5.62,
+      "wood_export_km3": 90.0,
+      "owendo_vessel_calls": 60,
+      "port_gentil_vessel_calls": 34,
+      "total_vessel_calls": 94,
+      "mean_wait_owendo_hours": 21.9,
+      "mean_wait_port_gentil_hours": 15.9,
+      "manganese_revenue_bn_xaf": 74.31,
+      "oil_revenue_bn_xaf": 96.23,
+      "wood_revenue_bn_xaf": 37.67,
+      "total_export_revenue_bn_xaf": 208.21
+    },
+    {
+      "date": "2020-06-01",
+      "year": 2020,
+      "month": 6,
+      "period_label": "2020-06",
+      "brent_crude_usd_bbl": 37.96,
+      "rabi_light_usd_bbl": 37.13,
+      "manganese_44_usd_dmtu": 4.58,
+      "manganese_44_usd_t": 190.07,
+      "okoume_sawn_eur_m3": 645.03,
+      "okoume_sawn_usd_m3": 748.7,
+      "baltic_dry_index": 1885.0,
+      "usd_xaf_rate": 565.13,
+      "manganese_export_kt": 692.2,
+      "oil_export_mbbl": 5.58,
+      "wood_export_km3": 102.5,
+      "owendo_vessel_calls": 59,
+      "port_gentil_vessel_calls": 37,
+      "total_vessel_calls": 96,
+      "mean_wait_owendo_hours": 24.6,
+      "mean_wait_port_gentil_hours": 16.7,
+      "manganese_revenue_bn_xaf": 74.35,
+      "oil_revenue_bn_xaf": 117.09,
+      "wood_revenue_bn_xaf": 43.37,
+      "total_export_revenue_bn_xaf": 234.81
+    },
+    {
+      "date": "2020-07-01",
+      "year": 2020,
+      "month": 7,
+      "period_label": "2020-07",
+      "brent_crude_usd_bbl": 40.5,
+      "rabi_light_usd_bbl": 39.14,
+      "manganese_44_usd_dmtu": 4.36,
+      "manganese_44_usd_t": 180.94,
+      "okoume_sawn_eur_m3": 627.52,
+      "okoume_sawn_usd_m3": 740.83,
+      "baltic_dry_index": 1977.0,
+      "usd_xaf_rate": 555.63,
+      "manganese_export_kt": 681.6,
+      "oil_export_mbbl": 5.49,
+      "wood_export_km3": 98.9,
+      "owendo_vessel_calls": 53,
+      "port_gentil_vessel_calls": 37,
+      "total_vessel_calls": 90,
+      "mean_wait_owendo_hours": 19.3,
+      "mean_wait_port_gentil_hours": 14.0,
+      "manganese_revenue_bn_xaf": 68.53,
+      "oil_revenue_bn_xaf": 119.39,
+      "wood_revenue_bn_xaf": 40.71,
+      "total_export_revenue_bn_xaf": 228.63
+    },
+    {
+      "date": "2020-08-01",
+      "year": 2020,
+      "month": 8,
+      "period_label": "2020-08",
+      "brent_crude_usd_bbl": 43.3,
+      "rabi_light_usd_bbl": 42.42,
+      "manganese_44_usd_dmtu": 4.18,
+      "manganese_44_usd_t": 173.47,
+      "okoume_sawn_eur_m3": 620.84,
+      "okoume_sawn_usd_m3": 735.18,
+      "baltic_dry_index": 1825.0,
+      "usd_xaf_rate": 553.94,
+      "manganese_export_kt": 686.9,
+      "oil_export_mbbl": 5.83,
+      "wood_export_km3": 104.3,
+      "owendo_vessel_calls": 54,
+      "port_gentil_vessel_calls": 39,
+      "total_vessel_calls": 93,
+      "mean_wait_owendo_hours": 19.7,
+      "mean_wait_port_gentil_hours": 15.5,
+      "manganese_revenue_bn_xaf": 66.01,
+      "oil_revenue_bn_xaf": 136.99,
+      "wood_revenue_bn_xaf": 42.48,
+      "total_export_revenue_bn_xaf": 245.48
+    },
+    {
+      "date": "2020-09-01",
+      "year": 2020,
+      "month": 9,
+      "period_label": "2020-09",
+      "brent_crude_usd_bbl": 41.41,
+      "rabi_light_usd_bbl": 40.56,
+      "manganese_44_usd_dmtu": 4.08,
+      "manganese_44_usd_t": 169.32,
+      "okoume_sawn_eur_m3": 624.18,
+      "okoume_sawn_usd_m3": 751.09,
+      "baltic_dry_index": 1646.0,
+      "usd_xaf_rate": 545.12,
+      "manganese_export_kt": 709.1,
+      "oil_export_mbbl": 5.61,
+      "wood_export_km3": 102.1,
+      "owendo_vessel_calls": 61,
+      "port_gentil_vessel_calls": 37,
+      "total_vessel_calls": 98,
+      "mean_wait_owendo_hours": 22.6,
+      "mean_wait_port_gentil_hours": 17.1,
+      "manganese_revenue_bn_xaf": 65.45,
+      "oil_revenue_bn_xaf": 124.04,
+      "wood_revenue_bn_xaf": 41.8,
+      "total_export_revenue_bn_xaf": 231.29
+    },
+    {
+      "date": "2020-10-01",
+      "year": 2020,
+      "month": 10,
+      "period_label": "2020-10",
+      "brent_crude_usd_bbl": 42.05,
+      "rabi_light_usd_bbl": 41.25,
+      "manganese_44_usd_dmtu": 4.08,
+      "manganese_44_usd_t": 169.32,
+      "okoume_sawn_eur_m3": 632.35,
+      "okoume_sawn_usd_m3": 754.42,
+      "baltic_dry_index": 1385.0,
+      "usd_xaf_rate": 549.82,
+      "manganese_export_kt": 598.4,
+      "oil_export_mbbl": 5.67,
+      "wood_export_km3": 89.4,
+      "owendo_vessel_calls": 61,
+      "port_gentil_vessel_calls": 38,
+      "total_vessel_calls": 99,
+      "mean_wait_owendo_hours": 22.3,
+      "mean_wait_port_gentil_hours": 15.1,
+      "manganese_revenue_bn_xaf": 55.71,
+      "oil_revenue_bn_xaf": 128.6,
+      "wood_revenue_bn_xaf": 37.08,
+      "total_export_revenue_bn_xaf": 221.39
+    },
+    {
+      "date": "2020-11-01",
+      "year": 2020,
+      "month": 11,
+      "period_label": "2020-11",
+      "brent_crude_usd_bbl": 42.12,
+      "rabi_light_usd_bbl": 40.91,
+      "manganese_44_usd_dmtu": 4.2,
+      "manganese_44_usd_t": 174.3,
+      "okoume_sawn_eur_m3": 620.45,
+      "okoume_sawn_usd_m3": 732.22,
+      "baltic_dry_index": 1368.0,
+      "usd_xaf_rate": 555.83,
+      "manganese_export_kt": 597.4,
+      "oil_export_mbbl": 5.62,
+      "wood_export_km3": 87.1,
+      "owendo_vessel_calls": 59,
+      "port_gentil_vessel_calls": 39,
+      "total_vessel_calls": 98,
+      "mean_wait_owendo_hours": 21.4,
+      "mean_wait_port_gentil_hours": 16.7,
+      "manganese_revenue_bn_xaf": 57.88,
+      "oil_revenue_bn_xaf": 127.79,
+      "wood_revenue_bn_xaf": 35.45,
+      "total_export_revenue_bn_xaf": 221.12
+    },
+    {
+      "date": "2020-12-01",
+      "year": 2020,
+      "month": 12,
+      "period_label": "2020-12",
+      "brent_crude_usd_bbl": 42.93,
+      "rabi_light_usd_bbl": 42.24,
+      "manganese_44_usd_dmtu": 4.22,
+      "manganese_44_usd_t": 175.13,
+      "okoume_sawn_eur_m3": 637.6,
+      "okoume_sawn_usd_m3": 746.12,
+      "baltic_dry_index": 1229.0,
+      "usd_xaf_rate": 560.55,
+      "manganese_export_kt": 693.9,
+      "oil_export_mbbl": 5.4,
+      "wood_export_km3": 104.3,
+      "owendo_vessel_calls": 62,
+      "port_gentil_vessel_calls": 37,
+      "total_vessel_calls": 99,
+      "mean_wait_owendo_hours": 21.4,
+      "mean_wait_port_gentil_hours": 16.6,
+      "manganese_revenue_bn_xaf": 68.12,
+      "oil_revenue_bn_xaf": 127.86,
+      "wood_revenue_bn_xaf": 43.62,
+      "total_export_revenue_bn_xaf": 239.6
+    },
+    {
+      "date": "2021-01-01",
+      "year": 2021,
+      "month": 1,
+      "period_label": "2021-01",
+      "brent_crude_usd_bbl": 55.03,
+      "rabi_light_usd_bbl": 53.76,
+      "manganese_44_usd_dmtu": 4.93,
+      "manganese_44_usd_t": 204.59,
+      "okoume_sawn_eur_m3": 663.06,
+      "okoume_sawn_usd_m3": 769.48,
+      "baltic_dry_index": 2354.0,
+      "usd_xaf_rate": 565.24,
+      "manganese_export_kt": 724.1,
+      "oil_export_mbbl": 5.89,
+      "wood_export_km3": 105.6,
+      "owendo_vessel_calls": 63,
+      "port_gentil_vessel_calls": 38,
+      "total_vessel_calls": 101,
+      "mean_wait_owendo_hours": 22.8,
+      "mean_wait_port_gentil_hours": 16.7,
+      "manganese_revenue_bn_xaf": 83.74,
+      "oil_revenue_bn_xaf": 178.98,
+      "wood_revenue_bn_xaf": 45.93,
+      "total_export_revenue_bn_xaf": 308.65
+    },
+    {
+      "date": "2021-02-01",
+      "year": 2021,
+      "month": 2,
+      "period_label": "2021-02",
+      "brent_crude_usd_bbl": 58.51,
+      "rabi_light_usd_bbl": 57.12,
+      "manganese_44_usd_dmtu": 5.06,
+      "manganese_44_usd_t": 209.99,
+      "okoume_sawn_eur_m3": 648.52,
+      "okoume_sawn_usd_m3": 735.73,
+      "baltic_dry_index": 2144.0,
+      "usd_xaf_rate": 578.2,
+      "manganese_export_kt": 684.2,
+      "oil_export_mbbl": 6.09,
+      "wood_export_km3": 104.9,
+      "owendo_vessel_calls": 62,
+      "port_gentil_vessel_calls": 37,
+      "total_vessel_calls": 99,
+      "mean_wait_owendo_hours": 23.6,
+      "mean_wait_port_gentil_hours": 16.9,
+      "manganese_revenue_bn_xaf": 83.07,
+      "oil_revenue_bn_xaf": 201.13,
+      "wood_revenue_bn_xaf": 44.62,
+      "total_export_revenue_bn_xaf": 328.82
+    },
+    {
+      "date": "2021-03-01",
+      "year": 2021,
+      "month": 3,
+      "period_label": "2021-03",
+      "brent_crude_usd_bbl": 59.72,
+      "rabi_light_usd_bbl": 58.83,
+      "manganese_44_usd_dmtu": 4.93,
+      "manganese_44_usd_t": 204.59,
+      "okoume_sawn_eur_m3": 654.33,
+      "okoume_sawn_usd_m3": 744.68,
+      "baltic_dry_index": 2204.0,
+      "usd_xaf_rate": 576.37,
+      "manganese_export_kt": 711.3,
+      "oil_export_mbbl": 5.93,
+      "wood_export_km3": 108.6,
+      "owendo_vessel_calls": 63,
+      "port_gentil_vessel_calls": 41,
+      "total_vessel_calls": 104,
+      "mean_wait_owendo_hours": 22.5,
+      "mean_wait_port_gentil_hours": 16.1,
+      "manganese_revenue_bn_xaf": 83.88,
+      "oil_revenue_bn_xaf": 201.07,
+      "wood_revenue_bn_xaf": 46.61,
+      "total_export_revenue_bn_xaf": 331.56
+    },
+    {
+      "date": "2021-04-01",
+      "year": 2021,
+      "month": 4,
+      "period_label": "2021-04",
+      "brent_crude_usd_bbl": 62.84,
+      "rabi_light_usd_bbl": 62.05,
+      "manganese_44_usd_dmtu": 5.07,
+      "manganese_44_usd_t": 210.41,
+      "okoume_sawn_eur_m3": 660.17,
+      "okoume_sawn_usd_m3": 752.37,
+      "baltic_dry_index": 2202.0,
+      "usd_xaf_rate": 575.57,
+      "manganese_export_kt": 626.0,
+      "oil_export_mbbl": 5.9,
+      "wood_export_km3": 90.1,
+      "owendo_vessel_calls": 61,
+      "port_gentil_vessel_calls": 41,
+      "total_vessel_calls": 102,
+      "mean_wait_owendo_hours": 21.5,
+      "mean_wait_port_gentil_hours": 15.6,
+      "manganese_revenue_bn_xaf": 75.81,
+      "oil_revenue_bn_xaf": 210.71,
+      "wood_revenue_bn_xaf": 39.02,
+      "total_export_revenue_bn_xaf": 325.54
+    },
+    {
+      "date": "2021-05-01",
+      "year": 2021,
+      "month": 5,
+      "period_label": "2021-05",
+      "brent_crude_usd_bbl": 64.87,
+      "rabi_light_usd_bbl": 64.11,
+      "manganese_44_usd_dmtu": 5.08,
+      "manganese_44_usd_t": 210.82,
+      "okoume_sawn_eur_m3": 659.85,
+      "okoume_sawn_usd_m3": 759.09,
+      "baltic_dry_index": 2343.0,
+      "usd_xaf_rate": 570.2,
+      "manganese_export_kt": 697.3,
+      "oil_export_mbbl": 6.1,
+      "wood_export_km3": 108.1,
+      "owendo_vessel_calls": 66,
+      "port_gentil_vessel_calls": 43,
+      "total_vessel_calls": 109,
+      "mean_wait_owendo_hours": 21.0,
+      "mean_wait_port_gentil_hours": 15.3,
+      "manganese_revenue_bn_xaf": 83.82,
+      "oil_revenue_bn_xaf": 222.99,
+      "wood_revenue_bn_xaf": 46.79,
+      "total_export_revenue_bn_xaf": 353.6
+    },
+    {
+      "date": "2021-06-01",
+      "year": 2021,
+      "month": 6,
+      "period_label": "2021-06",
+      "brent_crude_usd_bbl": 68.35,
+      "rabi_light_usd_bbl": 67.43,
+      "manganese_44_usd_dmtu": 5.08,
+      "manganese_44_usd_t": 210.82,
+      "okoume_sawn_eur_m3": 645.42,
+      "okoume_sawn_usd_m3": 750.79,
+      "baltic_dry_index": 2409.0,
+      "usd_xaf_rate": 563.9,
+      "manganese_export_kt": 744.6,
+      "oil_export_mbbl": 6.05,
+      "wood_export_km3": 108.7,
+      "owendo_vessel_calls": 69,
+      "port_gentil_vessel_calls": 41,
+      "total_vessel_calls": 110,
+      "mean_wait_owendo_hours": 24.9,
+      "mean_wait_port_gentil_hours": 17.2,
+      "manganese_revenue_bn_xaf": 88.52,
+      "oil_revenue_bn_xaf": 230.04,
+      "wood_revenue_bn_xaf": 46.02,
+      "total_export_revenue_bn_xaf": 364.58
+    },
+    {
+      "date": "2021-07-01",
+      "year": 2021,
+      "month": 7,
+      "period_label": "2021-07",
+      "brent_crude_usd_bbl": 66.83,
+      "rabi_light_usd_bbl": 65.66,
+      "manganese_44_usd_dmtu": 5.31,
+      "manganese_44_usd_t": 220.36,
+      "okoume_sawn_eur_m3": 641.51,
+      "okoume_sawn_usd_m3": 760.07,
+      "baltic_dry_index": 2984.0,
+      "usd_xaf_rate": 553.64,
+      "manganese_export_kt": 712.6,
+      "oil_export_mbbl": 6.14,
+      "wood_export_km3": 107.2,
+      "owendo_vessel_calls": 67,
+      "port_gentil_vessel_calls": 45,
+      "total_vessel_calls": 112,
+      "mean_wait_owendo_hours": 21.9,
+      "mean_wait_port_gentil_hours": 17.4,
+      "manganese_revenue_bn_xaf": 86.94,
+      "oil_revenue_bn_xaf": 223.2,
+      "wood_revenue_bn_xaf": 45.11,
+      "total_export_revenue_bn_xaf": 355.25
+    },
+    {
+      "date": "2021-08-01",
+      "year": 2021,
+      "month": 8,
+      "period_label": "2021-08",
+      "brent_crude_usd_bbl": 71.47,
+      "rabi_light_usd_bbl": 70.24,
+      "manganese_44_usd_dmtu": 5.19,
+      "manganese_44_usd_t": 215.39,
+      "okoume_sawn_eur_m3": 637.8,
+      "okoume_sawn_usd_m3": 761.28,
+      "baltic_dry_index": 3579.0,
+      "usd_xaf_rate": 549.56,
+      "manganese_export_kt": 737.4,
+      "oil_export_mbbl": 5.91,
+      "wood_export_km3": 117.5,
+      "owendo_vessel_calls": 66,
+      "port_gentil_vessel_calls": 41,
+      "total_vessel_calls": 107,
+      "mean_wait_owendo_hours": 23.5,
+      "mean_wait_port_gentil_hours": 14.9,
+      "manganese_revenue_bn_xaf": 87.29,
+      "oil_revenue_bn_xaf": 228.13,
+      "wood_revenue_bn_xaf": 49.16,
+      "total_export_revenue_bn_xaf": 364.58
+    },
+    {
+      "date": "2021-09-01",
+      "year": 2021,
+      "month": 9,
+      "period_label": "2021-09",
+      "brent_crude_usd_bbl": 72.51,
+      "rabi_light_usd_bbl": 71.2,
+      "manganese_44_usd_dmtu": 5.36,
+      "manganese_44_usd_t": 222.44,
+      "okoume_sawn_eur_m3": 632.75,
+      "okoume_sawn_usd_m3": 764.94,
+      "baltic_dry_index": 3954.0,
+      "usd_xaf_rate": 542.6,
+      "manganese_export_kt": 741.3,
+      "oil_export_mbbl": 6.19,
+      "wood_export_km3": 106.1,
+      "owendo_vessel_calls": 63,
+      "port_gentil_vessel_calls": 39,
+      "total_vessel_calls": 102,
+      "mean_wait_owendo_hours": 20.4,
+      "mean_wait_port_gentil_hours": 16.1,
+      "manganese_revenue_bn_xaf": 89.47,
+      "oil_revenue_bn_xaf": 239.14,
+      "wood_revenue_bn_xaf": 44.04,
+      "total_export_revenue_bn_xaf": 372.65
+    },
+    {
+      "date": "2021-10-01",
+      "year": 2021,
+      "month": 10,
+      "period_label": "2021-10",
+      "brent_crude_usd_bbl": 79.99,
+      "rabi_light_usd_bbl": 79.25,
+      "manganese_44_usd_dmtu": 5.47,
+      "manganese_44_usd_t": 227.0,
+      "okoume_sawn_eur_m3": 635.34,
+      "okoume_sawn_usd_m3": 761.35,
+      "baltic_dry_index": 3692.0,
+      "usd_xaf_rate": 547.39,
+      "manganese_export_kt": 627.2,
+      "oil_export_mbbl": 6.01,
+      "wood_export_km3": 91.0,
+      "owendo_vessel_calls": 64,
+      "port_gentil_vessel_calls": 41,
+      "total_vessel_calls": 105,
+      "mean_wait_owendo_hours": 21.9,
+      "mean_wait_port_gentil_hours": 16.6,
+      "manganese_revenue_bn_xaf": 77.93,
+      "oil_revenue_bn_xaf": 260.72,
+      "wood_revenue_bn_xaf": 37.92,
+      "total_export_revenue_bn_xaf": 376.57
+    },
+    {
+      "date": "2021-11-01",
+      "year": 2021,
+      "month": 11,
+      "period_label": "2021-11",
+      "brent_crude_usd_bbl": 78.24,
+      "rabi_light_usd_bbl": 77.31,
+      "manganese_44_usd_dmtu": 5.64,
+      "manganese_44_usd_t": 234.06,
+      "okoume_sawn_eur_m3": 648.11,
+      "okoume_sawn_usd_m3": 770.78,
+      "baltic_dry_index": 2876.0,
+      "usd_xaf_rate": 551.56,
+      "manganese_export_kt": 638.9,
+      "oil_export_mbbl": 6.2,
+      "wood_export_km3": 93.3,
+      "owendo_vessel_calls": 62,
+      "port_gentil_vessel_calls": 44,
+      "total_vessel_calls": 106,
+      "mean_wait_owendo_hours": 24.0,
+      "mean_wait_port_gentil_hours": 15.3,
+      "manganese_revenue_bn_xaf": 82.48,
+      "oil_revenue_bn_xaf": 264.37,
+      "wood_revenue_bn_xaf": 39.66,
+      "total_export_revenue_bn_xaf": 386.51
+    },
+    {
+      "date": "2021-12-01",
+      "year": 2021,
+      "month": 12,
+      "period_label": "2021-12",
+      "brent_crude_usd_bbl": 81.06,
+      "rabi_light_usd_bbl": 79.79,
+      "manganese_44_usd_dmtu": 5.52,
+      "manganese_44_usd_t": 229.08,
+      "okoume_sawn_eur_m3": 659.89,
+      "okoume_sawn_usd_m3": 763.18,
+      "baltic_dry_index": 2574.0,
+      "usd_xaf_rate": 567.18,
+      "manganese_export_kt": 765.6,
+      "oil_export_mbbl": 6.22,
+      "wood_export_km3": 109.9,
+      "owendo_vessel_calls": 68,
+      "port_gentil_vessel_calls": 42,
+      "total_vessel_calls": 110,
+      "mean_wait_owendo_hours": 24.3,
+      "mean_wait_port_gentil_hours": 17.2,
+      "manganese_revenue_bn_xaf": 99.47,
+      "oil_revenue_bn_xaf": 281.49,
+      "wood_revenue_bn_xaf": 47.57,
+      "total_export_revenue_bn_xaf": 428.53
+    },
+    {
+      "date": "2022-01-01",
+      "year": 2022,
+      "month": 1,
+      "period_label": "2022-01",
+      "brent_crude_usd_bbl": 87.92,
+      "rabi_light_usd_bbl": 86.59,
+      "manganese_44_usd_dmtu": 5.74,
+      "manganese_44_usd_t": 238.21,
+      "okoume_sawn_eur_m3": 694.07,
+      "okoume_sawn_usd_m3": 729.55,
+      "baltic_dry_index": 2126.0,
+      "usd_xaf_rate": 624.06,
+      "manganese_export_kt": 723.4,
+      "oil_export_mbbl": 6.18,
+      "wood_export_km3": 113.2,
+      "owendo_vessel_calls": 67,
+      "port_gentil_vessel_calls": 40,
+      "total_vessel_calls": 107,
+      "mean_wait_owendo_hours": 23.7,
+      "mean_wait_port_gentil_hours": 15.6,
+      "manganese_revenue_bn_xaf": 107.54,
+      "oil_revenue_bn_xaf": 333.95,
+      "wood_revenue_bn_xaf": 51.54,
+      "total_export_revenue_bn_xaf": 493.03
+    },
+    {
+      "date": "2022-02-01",
+      "year": 2022,
+      "month": 2,
+      "period_label": "2022-02",
+      "brent_crude_usd_bbl": 92.97,
+      "rabi_light_usd_bbl": 91.83,
+      "manganese_44_usd_dmtu": 6.37,
+      "manganese_44_usd_t": 264.36,
+      "okoume_sawn_eur_m3": 696.11,
+      "okoume_sawn_usd_m3": 735.9,
+      "baltic_dry_index": 2385.0,
+      "usd_xaf_rate": 620.49,
+      "manganese_export_kt": 744.6,
+      "oil_export_mbbl": 5.88,
+      "wood_export_km3": 114.0,
+      "owendo_vessel_calls": 66,
+      "port_gentil_vessel_calls": 41,
+      "total_vessel_calls": 107,
+      "mean_wait_owendo_hours": 21.7,
+      "mean_wait_port_gentil_hours": 14.7,
+      "manganese_revenue_bn_xaf": 122.14,
+      "oil_revenue_bn_xaf": 335.04,
+      "wood_revenue_bn_xaf": 52.05,
+      "total_export_revenue_bn_xaf": 509.23
+    },
+    {
+      "date": "2022-03-01",
+      "year": 2022,
+      "month": 3,
+      "period_label": "2022-03",
+      "brent_crude_usd_bbl": 100.86,
+      "rabi_light_usd_bbl": 99.53,
+      "manganese_44_usd_dmtu": 6.91,
+      "manganese_44_usd_t": 286.76,
+      "okoume_sawn_eur_m3": 704.41,
+      "okoume_sawn_usd_m3": 741.76,
+      "baltic_dry_index": 2473.0,
+      "usd_xaf_rate": 622.93,
+      "manganese_export_kt": 774.8,
+      "oil_export_mbbl": 6.01,
+      "wood_export_km3": 118.3,
+      "owendo_vessel_calls": 69,
+      "port_gentil_vessel_calls": 41,
+      "total_vessel_calls": 110,
+      "mean_wait_owendo_hours": 22.8,
+      "mean_wait_port_gentil_hours": 15.9,
+      "manganese_revenue_bn_xaf": 138.4,
+      "oil_revenue_bn_xaf": 372.62,
+      "wood_revenue_bn_xaf": 54.66,
+      "total_export_revenue_bn_xaf": 565.68
+    },
+    {
+      "date": "2022-04-01",
+      "year": 2022,
+      "month": 4,
+      "period_label": "2022-04",
+      "brent_crude_usd_bbl": 111.08,
+      "rabi_light_usd_bbl": 110.0,
+      "manganese_44_usd_dmtu": 6.99,
+      "manganese_44_usd_t": 290.09,
+      "okoume_sawn_eur_m3": 700.59,
+      "okoume_sawn_usd_m3": 742.26,
+      "baltic_dry_index": 2389.0,
+      "usd_xaf_rate": 619.13,
+      "manganese_export_kt": 700.9,
+      "oil_export_mbbl": 5.99,
+      "wood_export_km3": 100.8,
+      "owendo_vessel_calls": 67,
+      "port_gentil_vessel_calls": 46,
+      "total_vessel_calls": 113,
+      "mean_wait_owendo_hours": 22.5,
+      "mean_wait_port_gentil_hours": 16.3,
+      "manganese_revenue_bn_xaf": 125.88,
+      "oil_revenue_bn_xaf": 407.94,
+      "wood_revenue_bn_xaf": 46.32,
+      "total_export_revenue_bn_xaf": 580.14
+    },
+    {
+      "date": "2022-05-01",
+      "year": 2022,
+      "month": 5,
+      "period_label": "2022-05",
+      "brent_crude_usd_bbl": 113.41,
+      "rabi_light_usd_bbl": 112.47,
+      "manganese_44_usd_dmtu": 6.71,
+      "manganese_44_usd_t": 278.46,
+      "okoume_sawn_eur_m3": 696.36,
+      "okoume_sawn_usd_m3": 726.61,
+      "baltic_dry_index": 2256.0,
+      "usd_xaf_rate": 628.65,
+      "manganese_export_kt": 795.6,
+      "oil_export_mbbl": 5.97,
+      "wood_export_km3": 120.0,
+      "owendo_vessel_calls": 71,
+      "port_gentil_vessel_calls": 47,
+      "total_vessel_calls": 118,
+      "mean_wait_owendo_hours": 23.2,
+      "mean_wait_port_gentil_hours": 16.9,
+      "manganese_revenue_bn_xaf": 139.27,
+      "oil_revenue_bn_xaf": 422.1,
+      "wood_revenue_bn_xaf": 54.81,
+      "total_export_revenue_bn_xaf": 616.18
+    },
+    {
+      "date": "2022-06-01",
+      "year": 2022,
+      "month": 6,
+      "period_label": "2022-06",
+      "brent_crude_usd_bbl": 111.15,
+      "rabi_light_usd_bbl": 110.13,
+      "manganese_44_usd_dmtu": 6.27,
+      "manganese_44_usd_t": 260.2,
+      "okoume_sawn_eur_m3": 693.12,
+      "okoume_sawn_usd_m3": 722.18,
+      "baltic_dry_index": 1846.0,
+      "usd_xaf_rate": 629.56,
+      "manganese_export_kt": 778.8,
+      "oil_export_mbbl": 6.06,
+      "wood_export_km3": 121.3,
+      "owendo_vessel_calls": 73,
+      "port_gentil_vessel_calls": 41,
+      "total_vessel_calls": 114,
+      "mean_wait_owendo_hours": 21.8,
+      "mean_wait_port_gentil_hours": 17.5,
+      "manganese_revenue_bn_xaf": 127.58,
+      "oil_revenue_bn_xaf": 420.16,
+      "wood_revenue_bn_xaf": 55.15,
+      "total_export_revenue_bn_xaf": 602.89
+    },
+    {
+      "date": "2022-07-01",
+      "year": 2022,
+      "month": 7,
+      "period_label": "2022-07",
+      "brent_crude_usd_bbl": 101.06,
+      "rabi_light_usd_bbl": 100.01,
+      "manganese_44_usd_dmtu": 5.65,
+      "manganese_44_usd_t": 234.48,
+      "okoume_sawn_eur_m3": 678.94,
+      "okoume_sawn_usd_m3": 699.76,
+      "baltic_dry_index": 1833.0,
+      "usd_xaf_rate": 636.44,
+      "manganese_export_kt": 782.0,
+      "oil_export_mbbl": 6.14,
+      "wood_export_km3": 118.4,
+      "owendo_vessel_calls": 71,
+      "port_gentil_vessel_calls": 42,
+      "total_vessel_calls": 113,
+      "mean_wait_owendo_hours": 21.5,
+      "mean_wait_port_gentil_hours": 16.5,
+      "manganese_revenue_bn_xaf": 116.7,
+      "oil_revenue_bn_xaf": 390.81,
+      "wood_revenue_bn_xaf": 52.73,
+      "total_export_revenue_bn_xaf": 560.24
+    },
+    {
+      "date": "2022-08-01",
+      "year": 2022,
+      "month": 8,
+      "period_label": "2022-08",
+      "brent_crude_usd_bbl": 94.48,
+      "rabi_light_usd_bbl": 93.04,
+      "manganese_44_usd_dmtu": 5.74,
+      "manganese_44_usd_t": 238.21,
+      "okoume_sawn_eur_m3": 683.59,
+      "okoume_sawn_usd_m3": 691.61,
+      "baltic_dry_index": 1617.0,
+      "usd_xaf_rate": 648.35,
+      "manganese_export_kt": 760.0,
+      "oil_export_mbbl": 6.13,
+      "wood_export_km3": 117.9,
+      "owendo_vessel_calls": 67,
+      "port_gentil_vessel_calls": 45,
+      "total_vessel_calls": 112,
+      "mean_wait_owendo_hours": 22.8,
+      "mean_wait_port_gentil_hours": 16.1,
+      "manganese_revenue_bn_xaf": 117.38,
+      "oil_revenue_bn_xaf": 369.78,
+      "wood_revenue_bn_xaf": 52.87,
+      "total_export_revenue_bn_xaf": 540.03
+    },
+    {
+      "date": "2022-09-01",
+      "year": 2022,
+      "month": 9,
+      "period_label": "2022-09",
+      "brent_crude_usd_bbl": 90.03,
+      "rabi_light_usd_bbl": 89.1,
+      "manganese_44_usd_dmtu": 5.6,
+      "manganese_44_usd_t": 232.4,
+      "okoume_sawn_eur_m3": 691.71,
+      "okoume_sawn_usd_m3": 697.46,
+      "baltic_dry_index": 1427.0,
+      "usd_xaf_rate": 650.55,
+      "manganese_export_kt": 775.8,
+      "oil_export_mbbl": 6.29,
+      "wood_export_km3": 119.2,
+      "owendo_vessel_calls": 68,
+      "port_gentil_vessel_calls": 45,
+      "total_vessel_calls": 113,
+      "mean_wait_owendo_hours": 20.4,
+      "mean_wait_port_gentil_hours": 17.7,
+      "manganese_revenue_bn_xaf": 117.29,
+      "oil_revenue_bn_xaf": 364.59,
+      "wood_revenue_bn_xaf": 54.08,
+      "total_export_revenue_bn_xaf": 535.96
+    },
+    {
+      "date": "2022-10-01",
+      "year": 2022,
+      "month": 10,
+      "period_label": "2022-10",
+      "brent_crude_usd_bbl": 86.39,
+      "rabi_light_usd_bbl": 85.37,
+      "manganese_44_usd_dmtu": 5.57,
+      "manganese_44_usd_t": 231.16,
+      "okoume_sawn_eur_m3": 689.73,
+      "okoume_sawn_usd_m3": 706.82,
+      "baltic_dry_index": 1584.0,
+      "usd_xaf_rate": 640.1,
+      "manganese_export_kt": 666.5,
+      "oil_export_mbbl": 5.87,
+      "wood_export_km3": 101.5,
+      "owendo_vessel_calls": 66,
+      "port_gentil_vessel_calls": 43,
+      "total_vessel_calls": 109,
+      "mean_wait_owendo_hours": 22.4,
+      "mean_wait_port_gentil_hours": 16.9,
+      "manganese_revenue_bn_xaf": 98.62,
+      "oil_revenue_bn_xaf": 320.77,
+      "wood_revenue_bn_xaf": 45.92,
+      "total_export_revenue_bn_xaf": 465.31
+    },
+    {
+      "date": "2022-11-01",
+      "year": 2022,
+      "month": 11,
+      "period_label": "2022-11",
+      "brent_crude_usd_bbl": 87.82,
+      "rabi_light_usd_bbl": 86.43,
+      "manganese_44_usd_dmtu": 5.62,
+      "manganese_44_usd_t": 233.23,
+      "okoume_sawn_eur_m3": 689.03,
+      "okoume_sawn_usd_m3": 715.16,
+      "baltic_dry_index": 1560.0,
+      "usd_xaf_rate": 631.99,
+      "manganese_export_kt": 678.1,
+      "oil_export_mbbl": 5.97,
+      "wood_export_km3": 102.5,
+      "owendo_vessel_calls": 66,
+      "port_gentil_vessel_calls": 44,
+      "total_vessel_calls": 110,
+      "mean_wait_owendo_hours": 22.7,
+      "mean_wait_port_gentil_hours": 17.4,
+      "manganese_revenue_bn_xaf": 99.95,
+      "oil_revenue_bn_xaf": 326.1,
+      "wood_revenue_bn_xaf": 46.33,
+      "total_export_revenue_bn_xaf": 472.38
+    },
+    {
+      "date": "2022-12-01",
+      "year": 2022,
+      "month": 12,
+      "period_label": "2022-12",
+      "brent_crude_usd_bbl": 87.11,
+      "rabi_light_usd_bbl": 86.16,
+      "manganese_44_usd_dmtu": 5.31,
+      "manganese_44_usd_t": 220.36,
+      "okoume_sawn_eur_m3": 697.22,
+      "okoume_sawn_usd_m3": 726.97,
+      "baltic_dry_index": 2050.0,
+      "usd_xaf_rate": 629.11,
+      "manganese_export_kt": 763.5,
+      "oil_export_mbbl": 6.18,
+      "wood_export_km3": 117.1,
+      "owendo_vessel_calls": 72,
+      "port_gentil_vessel_calls": 47,
+      "total_vessel_calls": 119,
+      "mean_wait_owendo_hours": 24.5,
+      "mean_wait_port_gentil_hours": 15.6,
+      "manganese_revenue_bn_xaf": 105.84,
+      "oil_revenue_bn_xaf": 334.98,
+      "wood_revenue_bn_xaf": 53.56,
+      "total_export_revenue_bn_xaf": 494.38
+    },
+    {
+      "date": "2023-01-01",
+      "year": 2023,
+      "month": 1,
+      "period_label": "2023-01",
+      "brent_crude_usd_bbl": 77.41,
+      "rabi_light_usd_bbl": 76.19,
+      "manganese_44_usd_dmtu": 4.76,
+      "manganese_44_usd_t": 197.54,
+      "okoume_sawn_eur_m3": 711.73,
+      "okoume_sawn_usd_m3": 769.97,
+      "baltic_dry_index": 1248.0,
+      "usd_xaf_rate": 606.34,
+      "manganese_export_kt": 753.9,
+      "oil_export_mbbl": 6.1,
+      "wood_export_km3": 114.3,
+      "owendo_vessel_calls": 69,
+      "port_gentil_vessel_calls": 47,
+      "total_vessel_calls": 116,
+      "mean_wait_owendo_hours": 23.2,
+      "mean_wait_port_gentil_hours": 16.2,
+      "manganese_revenue_bn_xaf": 90.3,
+      "oil_revenue_bn_xaf": 281.8,
+      "wood_revenue_bn_xaf": 53.36,
+      "total_export_revenue_bn_xaf": 425.46
+    },
+    {
+      "date": "2023-02-01",
+      "year": 2023,
+      "month": 2,
+      "period_label": "2023-02",
+      "brent_crude_usd_bbl": 78.06,
+      "rabi_light_usd_bbl": 77.03,
+      "manganese_44_usd_dmtu": 4.54,
+      "manganese_44_usd_t": 188.41,
+      "okoume_sawn_eur_m3": 714.95,
+      "okoume_sawn_usd_m3": 762.13,
+      "baltic_dry_index": 1603.0,
+      "usd_xaf_rate": 615.35,
+      "manganese_export_kt": 793.2,
+      "oil_export_mbbl": 6.21,
+      "wood_export_km3": 119.3,
+      "owendo_vessel_calls": 72,
+      "port_gentil_vessel_calls": 44,
+      "total_vessel_calls": 116,
+      "mean_wait_owendo_hours": 24.3,
+      "mean_wait_port_gentil_hours": 16.6,
+      "manganese_revenue_bn_xaf": 91.96,
+      "oil_revenue_bn_xaf": 294.36,
+      "wood_revenue_bn_xaf": 55.95,
+      "total_export_revenue_bn_xaf": 442.27
+    },
+    {
+      "date": "2023-03-01",
+      "year": 2023,
+      "month": 3,
+      "period_label": "2023-03",
+      "brent_crude_usd_bbl": 84.68,
+      "rabi_light_usd_bbl": 83.29,
+      "manganese_44_usd_dmtu": 4.68,
+      "manganese_44_usd_t": 194.22,
+      "okoume_sawn_eur_m3": 722.88,
+      "okoume_sawn_usd_m3": 771.45,
+      "baltic_dry_index": 1573.0,
+      "usd_xaf_rate": 614.66,
+      "manganese_export_kt": 801.7,
+      "oil_export_mbbl": 6.02,
+      "wood_export_km3": 123.8,
+      "owendo_vessel_calls": 69,
+      "port_gentil_vessel_calls": 46,
+      "total_vessel_calls": 115,
+      "mean_wait_owendo_hours": 25.2,
+      "mean_wait_port_gentil_hours": 15.1,
+      "manganese_revenue_bn_xaf": 95.71,
+      "oil_revenue_bn_xaf": 308.19,
+      "wood_revenue_bn_xaf": 58.7,
+      "total_export_revenue_bn_xaf": 462.6
+    },
+    {
+      "date": "2023-04-01",
+      "year": 2023,
+      "month": 4,
+      "period_label": "2023-04",
+      "brent_crude_usd_bbl": 82.61,
+      "rabi_light_usd_bbl": 81.67,
+      "manganese_44_usd_dmtu": 4.44,
+      "manganese_44_usd_t": 184.26,
+      "okoume_sawn_eur_m3": 722.86,
+      "okoume_sawn_usd_m3": 772.05,
+      "baltic_dry_index": 1868.0,
+      "usd_xaf_rate": 614.16,
+      "manganese_export_kt": 688.2,
+      "oil_export_mbbl": 6.24,
+      "wood_export_km3": 111.3,
+      "owendo_vessel_calls": 67,
+      "port_gentil_vessel_calls": 48,
+      "total_vessel_calls": 115,
+      "mean_wait_owendo_hours": 23.1,
+      "mean_wait_port_gentil_hours": 17.5,
+      "manganese_revenue_bn_xaf": 77.88,
+      "oil_revenue_bn_xaf": 312.99,
+      "wood_revenue_bn_xaf": 52.77,
+      "total_export_revenue_bn_xaf": 443.64
+    },
+    {
+      "date": "2023-05-01",
+      "year": 2023,
+      "month": 5,
+      "period_label": "2023-05",
+      "brent_crude_usd_bbl": 86.86,
+      "rabi_light_usd_bbl": 85.72,
+      "manganese_44_usd_dmtu": 4.38,
+      "manganese_44_usd_t": 181.77,
+      "okoume_sawn_eur_m3": 708.55,
+      "okoume_sawn_usd_m3": 756.71,
+      "baltic_dry_index": 1806.0,
+      "usd_xaf_rate": 614.21,
+      "manganese_export_kt": 787.5,
+      "oil_export_mbbl": 6.08,
+      "wood_export_km3": 128.5,
+      "owendo_vessel_calls": 73,
+      "port_gentil_vessel_calls": 46,
+      "total_vessel_calls": 119,
+      "mean_wait_owendo_hours": 23.6,
+      "mean_wait_port_gentil_hours": 18.2,
+      "manganese_revenue_bn_xaf": 87.92,
+      "oil_revenue_bn_xaf": 320.11,
+      "wood_revenue_bn_xaf": 59.72,
+      "total_export_revenue_bn_xaf": 467.75
+    },
+    {
+      "date": "2023-06-01",
+      "year": 2023,
+      "month": 6,
+      "period_label": "2023-06",
+      "brent_crude_usd_bbl": 86.76,
+      "rabi_light_usd_bbl": 85.5,
+      "manganese_44_usd_dmtu": 4.67,
+      "manganese_44_usd_t": 193.81,
+      "okoume_sawn_eur_m3": 698.88,
+      "okoume_sawn_usd_m3": 753.08,
+      "baltic_dry_index": 2039.0,
+      "usd_xaf_rate": 608.75,
+      "manganese_export_kt": 822.4,
+      "oil_export_mbbl": 6.07,
+      "wood_export_km3": 124.2,
+      "owendo_vessel_calls": 69,
+      "port_gentil_vessel_calls": 49,
+      "total_vessel_calls": 118,
+      "mean_wait_owendo_hours": 24.6,
+      "mean_wait_port_gentil_hours": 17.0,
+      "manganese_revenue_bn_xaf": 97.03,
+      "oil_revenue_bn_xaf": 315.93,
+      "wood_revenue_bn_xaf": 56.94,
+      "total_export_revenue_bn_xaf": 469.9
+    },
+    {
+      "date": "2023-07-01",
+      "year": 2023,
+      "month": 7,
+      "period_label": "2023-07",
+      "brent_crude_usd_bbl": 86.5,
+      "rabi_light_usd_bbl": 85.12,
+      "manganese_44_usd_dmtu": 4.61,
+      "manganese_44_usd_t": 191.32,
+      "okoume_sawn_eur_m3": 707.69,
+      "okoume_sawn_usd_m3": 779.51,
+      "baltic_dry_index": 2074.0,
+      "usd_xaf_rate": 595.52,
+      "manganese_export_kt": 813.9,
+      "oil_export_mbbl": 6.16,
+      "wood_export_km3": 126.0,
+      "owendo_vessel_calls": 72,
+      "port_gentil_vessel_calls": 44,
+      "total_vessel_calls": 116,
+      "mean_wait_owendo_hours": 23.2,
+      "mean_wait_port_gentil_hours": 16.1,
+      "manganese_revenue_bn_xaf": 92.73,
+      "oil_revenue_bn_xaf": 312.25,
+      "wood_revenue_bn_xaf": 58.49,
+      "total_export_revenue_bn_xaf": 463.47
+    },
+    {
+      "date": "2023-08-01",
+      "year": 2023,
+      "month": 8,
+      "period_label": "2023-08",
+      "brent_crude_usd_bbl": 87.54,
+      "rabi_light_usd_bbl": 86.97,
+      "manganese_44_usd_dmtu": 4.59,
+      "manganese_44_usd_t": 190.48,
+      "okoume_sawn_eur_m3": 690.15,
+      "okoume_sawn_usd_m3": 758.8,
+      "baltic_dry_index": 1752.0,
+      "usd_xaf_rate": 596.61,
+      "manganese_export_kt": 852.4,
+      "oil_export_mbbl": 6.1,
+      "wood_export_km3": 127.8,
+      "owendo_vessel_calls": 75,
+      "port_gentil_vessel_calls": 45,
+      "total_vessel_calls": 120,
+      "mean_wait_owendo_hours": 24.2,
+      "mean_wait_port_gentil_hours": 17.4,
+      "manganese_revenue_bn_xaf": 96.87,
+      "oil_revenue_bn_xaf": 316.51,
+      "wood_revenue_bn_xaf": 57.86,
+      "total_export_revenue_bn_xaf": 471.24
+    },
+    {
+      "date": "2023-09-01",
+      "year": 2023,
+      "month": 9,
+      "period_label": "2023-09",
+      "brent_crude_usd_bbl": 83.29,
+      "rabi_light_usd_bbl": 81.98,
+      "manganese_44_usd_dmtu": 4.6,
+      "manganese_44_usd_t": 190.9,
+      "okoume_sawn_eur_m3": 697.33,
+      "okoume_sawn_usd_m3": 774.41,
+      "baltic_dry_index": 1699.0,
+      "usd_xaf_rate": 590.67,
+      "manganese_export_kt": 792.6,
+      "oil_export_mbbl": 6.09,
+      "wood_export_km3": 126.3,
+      "owendo_vessel_calls": 72,
+      "port_gentil_vessel_calls": 45,
+      "total_vessel_calls": 117,
+      "mean_wait_owendo_hours": 24.7,
+      "mean_wait_port_gentil_hours": 17.2,
+      "manganese_revenue_bn_xaf": 89.37,
+      "oil_revenue_bn_xaf": 294.9,
+      "wood_revenue_bn_xaf": 57.77,
+      "total_export_revenue_bn_xaf": 442.04
+    },
+    {
+      "date": "2023-10-01",
+      "year": 2023,
+      "month": 10,
+      "period_label": "2023-10",
+      "brent_crude_usd_bbl": 82.38,
+      "rabi_light_usd_bbl": 80.94,
+      "manganese_44_usd_dmtu": 4.44,
+      "manganese_44_usd_t": 184.26,
+      "okoume_sawn_eur_m3": 704.94,
+      "okoume_sawn_usd_m3": 778.67,
+      "baltic_dry_index": 1498.0,
+      "usd_xaf_rate": 593.85,
+      "manganese_export_kt": 729.8,
+      "oil_export_mbbl": 6.33,
+      "wood_export_km3": 109.8,
+      "owendo_vessel_calls": 77,
+      "port_gentil_vessel_calls": 52,
+      "total_vessel_calls": 129,
+      "mean_wait_owendo_hours": 24.6,
+      "mean_wait_port_gentil_hours": 17.9,
+      "manganese_revenue_bn_xaf": 79.86,
+      "oil_revenue_bn_xaf": 304.26,
+      "wood_revenue_bn_xaf": 50.77,
+      "total_export_revenue_bn_xaf": 434.89
+    },
+    {
+      "date": "2023-11-01",
+      "year": 2023,
+      "month": 11,
+      "period_label": "2023-11",
+      "brent_crude_usd_bbl": 77.87,
+      "rabi_light_usd_bbl": 77.05,
+      "manganese_44_usd_dmtu": 4.33,
+      "manganese_44_usd_t": 179.69,
+      "okoume_sawn_eur_m3": 710.89,
+      "okoume_sawn_usd_m3": 779.59,
+      "baltic_dry_index": 1315.0,
+      "usd_xaf_rate": 598.15,
+      "manganese_export_kt": 706.7,
+      "oil_export_mbbl": 6.09,
+      "wood_export_km3": 108.4,
+      "owendo_vessel_calls": 70,
+      "port_gentil_vessel_calls": 42,
+      "total_vessel_calls": 112,
+      "mean_wait_owendo_hours": 23.0,
+      "mean_wait_port_gentil_hours": 16.1,
+      "manganese_revenue_bn_xaf": 75.96,
+      "oil_revenue_bn_xaf": 280.67,
+      "wood_revenue_bn_xaf": 50.55,
+      "total_export_revenue_bn_xaf": 407.18
+    },
+    {
+      "date": "2023-12-01",
+      "year": 2023,
+      "month": 12,
+      "period_label": "2023-12",
+      "brent_crude_usd_bbl": 79.4,
+      "rabi_light_usd_bbl": 78.78,
+      "manganese_44_usd_dmtu": 4.39,
+      "manganese_44_usd_t": 182.18,
+      "okoume_sawn_eur_m3": 706.18,
+      "okoume_sawn_usd_m3": 774.75,
+      "baltic_dry_index": 1339.0,
+      "usd_xaf_rate": 597.9,
+      "manganese_export_kt": 825.8,
+      "oil_export_mbbl": 6.47,
+      "wood_export_km3": 128.4,
+      "owendo_vessel_calls": 78,
+      "port_gentil_vessel_calls": 50,
+      "total_vessel_calls": 128,
+      "mean_wait_owendo_hours": 24.0,
+      "mean_wait_port_gentil_hours": 17.0,
+      "manganese_revenue_bn_xaf": 89.95,
+      "oil_revenue_bn_xaf": 304.75,
+      "wood_revenue_bn_xaf": 59.48,
+      "total_export_revenue_bn_xaf": 454.18
+    },
+    {
+      "date": "2024-01-01",
+      "year": 2024,
+      "month": 1,
+      "period_label": "2024-01",
+      "brent_crude_usd_bbl": 81.57,
+      "rabi_light_usd_bbl": 80.28,
+      "manganese_44_usd_dmtu": 4.51,
+      "manganese_44_usd_t": 187.16,
+      "okoume_sawn_eur_m3": 695.23,
+      "okoume_sawn_usd_m3": 747.94,
+      "baltic_dry_index": 1398.0,
+      "usd_xaf_rate": 609.73,
+      "manganese_export_kt": 832.2,
+      "oil_export_mbbl": 6.18,
+      "wood_export_km3": 129.5,
+      "owendo_vessel_calls": 78,
+      "port_gentil_vessel_calls": 45,
+      "total_vessel_calls": 123,
+      "mean_wait_owendo_hours": 23.1,
+      "mean_wait_port_gentil_hours": 15.8,
+      "manganese_revenue_bn_xaf": 94.97,
+      "oil_revenue_bn_xaf": 302.51,
+      "wood_revenue_bn_xaf": 59.06,
+      "total_export_revenue_bn_xaf": 456.54
+    },
+    {
+      "date": "2024-02-01",
+      "year": 2024,
+      "month": 2,
+      "period_label": "2024-02",
+      "brent_crude_usd_bbl": 82.5,
+      "rabi_light_usd_bbl": 81.22,
+      "manganese_44_usd_dmtu": 4.58,
+      "manganese_44_usd_t": 190.07,
+      "okoume_sawn_eur_m3": 710.17,
+      "okoume_sawn_usd_m3": 762.66,
+      "baltic_dry_index": 1412.0,
+      "usd_xaf_rate": 610.81,
+      "manganese_export_kt": 838.6,
+      "oil_export_mbbl": 6.15,
+      "wood_export_km3": 122.4,
+      "owendo_vessel_calls": 76,
+      "port_gentil_vessel_calls": 44,
+      "total_vessel_calls": 120,
+      "mean_wait_owendo_hours": 25.6,
+      "mean_wait_port_gentil_hours": 15.1,
+      "manganese_revenue_bn_xaf": 97.36,
+      "oil_revenue_bn_xaf": 305.1,
+      "wood_revenue_bn_xaf": 57.02,
+      "total_export_revenue_bn_xaf": 459.48
+    },
+    {
+      "date": "2024-03-01",
+      "year": 2024,
+      "month": 3,
+      "period_label": "2024-03",
+      "brent_crude_usd_bbl": 86.66,
+      "rabi_light_usd_bbl": 86.0,
+      "manganese_44_usd_dmtu": 4.66,
+      "manganese_44_usd_t": 193.39,
+      "okoume_sawn_eur_m3": 713.12,
+      "okoume_sawn_usd_m3": 761.42,
+      "baltic_dry_index": 1707.0,
+      "usd_xaf_rate": 614.35,
+      "manganese_export_kt": 845.3,
+      "oil_export_mbbl": 6.14,
+      "wood_export_km3": 128.3,
+      "owendo_vessel_calls": 79,
+      "port_gentil_vessel_calls": 49,
+      "total_vessel_calls": 128,
+      "mean_wait_owendo_hours": 25.8,
+      "mean_wait_port_gentil_hours": 17.6,
+      "manganese_revenue_bn_xaf": 100.43,
+      "oil_revenue_bn_xaf": 324.4,
+      "wood_revenue_bn_xaf": 60.02,
+      "total_export_revenue_bn_xaf": 484.85
+    },
+    {
+      "date": "2024-04-01",
+      "year": 2024,
+      "month": 4,
+      "period_label": "2024-04",
+      "brent_crude_usd_bbl": 87.12,
+      "rabi_light_usd_bbl": 85.8,
+      "manganese_44_usd_dmtu": 5.51,
+      "manganese_44_usd_t": 228.66,
+      "okoume_sawn_eur_m3": 704.17,
+      "okoume_sawn_usd_m3": 749.52,
+      "baltic_dry_index": 1897.0,
+      "usd_xaf_rate": 616.27,
+      "manganese_export_kt": 758.3,
+      "oil_export_mbbl": 6.18,
+      "wood_export_km3": 115.6,
+      "owendo_vessel_calls": 79,
+      "port_gentil_vessel_calls": 48,
+      "total_vessel_calls": 127,
+      "mean_wait_owendo_hours": 25.4,
+      "mean_wait_port_gentil_hours": 16.5,
+      "manganese_revenue_bn_xaf": 106.86,
+      "oil_revenue_bn_xaf": 326.77,
+      "wood_revenue_bn_xaf": 53.4,
+      "total_export_revenue_bn_xaf": 487.03
+    },
+    {
+      "date": "2024-05-01",
+      "year": 2024,
+      "month": 5,
+      "period_label": "2024-05",
+      "brent_crude_usd_bbl": 82.74,
+      "rabi_light_usd_bbl": 81.68,
+      "manganese_44_usd_dmtu": 6.68,
+      "manganese_44_usd_t": 277.22,
+      "okoume_sawn_eur_m3": 688.82,
+      "okoume_sawn_usd_m3": 738.6,
+      "baltic_dry_index": 2028.0,
+      "usd_xaf_rate": 611.75,
+      "manganese_export_kt": 841.1,
+      "oil_export_mbbl": 6.21,
+      "wood_export_km3": 128.7,
+      "owendo_vessel_calls": 79,
+      "port_gentil_vessel_calls": 48,
+      "total_vessel_calls": 127,
+      "mean_wait_owendo_hours": 26.6,
+      "mean_wait_port_gentil_hours": 17.4,
+      "manganese_revenue_bn_xaf": 142.64,
+      "oil_revenue_bn_xaf": 310.3,
+      "wood_revenue_bn_xaf": 58.15,
+      "total_export_revenue_bn_xaf": 511.09
+    },
+    {
+      "date": "2024-06-01",
+      "year": 2024,
+      "month": 6,
+      "period_label": "2024-06",
+      "brent_crude_usd_bbl": 81.12,
+      "rabi_light_usd_bbl": 80.04,
+      "manganese_44_usd_dmtu": 7.73,
+      "manganese_44_usd_t": 320.8,
+      "okoume_sawn_eur_m3": 696.35,
+      "okoume_sawn_usd_m3": 756.99,
+      "baltic_dry_index": 2060.0,
+      "usd_xaf_rate": 603.41,
+      "manganese_export_kt": 827.9,
+      "oil_export_mbbl": 6.08,
+      "wood_export_km3": 135.8,
+      "owendo_vessel_calls": 74,
+      "port_gentil_vessel_calls": 46,
+      "total_vessel_calls": 120,
+      "mean_wait_owendo_hours": 25.2,
+      "mean_wait_port_gentil_hours": 16.5,
+      "manganese_revenue_bn_xaf": 160.26,
+      "oil_revenue_bn_xaf": 293.65,
+      "wood_revenue_bn_xaf": 62.03,
+      "total_export_revenue_bn_xaf": 515.94
+    },
+    {
+      "date": "2024-07-01",
+      "year": 2024,
+      "month": 7,
+      "period_label": "2024-07",
+      "brent_crude_usd_bbl": 78.79,
+      "rabi_light_usd_bbl": 77.87,
+      "manganese_44_usd_dmtu": 8.03,
+      "manganese_44_usd_t": 333.24,
+      "okoume_sawn_eur_m3": 694.0,
+      "okoume_sawn_usd_m3": 764.06,
+      "baltic_dry_index": 2106.0,
+      "usd_xaf_rate": 595.81,
+      "manganese_export_kt": 831.9,
+      "oil_export_mbbl": 6.29,
+      "wood_export_km3": 134.7,
+      "owendo_vessel_calls": 81,
+      "port_gentil_vessel_calls": 49,
+      "total_vessel_calls": 130,
+      "mean_wait_owendo_hours": 26.7,
+      "mean_wait_port_gentil_hours": 15.7,
+      "manganese_revenue_bn_xaf": 165.17,
+      "oil_revenue_bn_xaf": 291.83,
+      "wood_revenue_bn_xaf": 61.32,
+      "total_export_revenue_bn_xaf": 518.32
+    },
+    {
+      "date": "2024-08-01",
+      "year": 2024,
+      "month": 8,
+      "period_label": "2024-08",
+      "brent_crude_usd_bbl": 76.99,
+      "rabi_light_usd_bbl": 75.55,
+      "manganese_44_usd_dmtu": 6.68,
+      "manganese_44_usd_t": 277.22,
+      "okoume_sawn_eur_m3": 690.22,
+      "okoume_sawn_usd_m3": 755.61,
+      "baltic_dry_index": 1896.0,
+      "usd_xaf_rate": 599.19,
+      "manganese_export_kt": 872.3,
+      "oil_export_mbbl": 6.3,
+      "wood_export_km3": 129.4,
+      "owendo_vessel_calls": 80,
+      "port_gentil_vessel_calls": 50,
+      "total_vessel_calls": 130,
+      "mean_wait_owendo_hours": 26.7,
+      "mean_wait_port_gentil_hours": 18.7,
+      "manganese_revenue_bn_xaf": 144.9,
+      "oil_revenue_bn_xaf": 285.19,
+      "wood_revenue_bn_xaf": 58.59,
+      "total_export_revenue_bn_xaf": 488.68
+    },
+    {
+      "date": "2024-09-01",
+      "year": 2024,
+      "month": 9,
+      "period_label": "2024-09",
+      "brent_crude_usd_bbl": 77.54,
+      "rabi_light_usd_bbl": 76.77,
+      "manganese_44_usd_dmtu": 5.29,
+      "manganese_44_usd_t": 219.53,
+      "okoume_sawn_eur_m3": 690.9,
+      "okoume_sawn_usd_m3": 757.46,
+      "baltic_dry_index": 1615.0,
+      "usd_xaf_rate": 598.32,
+      "manganese_export_kt": 837.8,
+      "oil_export_mbbl": 6.34,
+      "wood_export_km3": 135.7,
+      "owendo_vessel_calls": 80,
+      "port_gentil_vessel_calls": 49,
+      "total_vessel_calls": 129,
+      "mean_wait_owendo_hours": 28.0,
+      "mean_wait_port_gentil_hours": 16.9,
+      "manganese_revenue_bn_xaf": 110.04,
+      "oil_revenue_bn_xaf": 291.22,
+      "wood_revenue_bn_xaf": 61.5,
+      "total_export_revenue_bn_xaf": 462.76
+    },
+    {
+      "date": "2024-10-01",
+      "year": 2024,
+      "month": 10,
+      "period_label": "2024-10",
+      "brent_crude_usd_bbl": 73.8,
+      "rabi_light_usd_bbl": 73.22,
+      "manganese_44_usd_dmtu": 4.72,
+      "manganese_44_usd_t": 195.88,
+      "okoume_sawn_eur_m3": 689.14,
+      "okoume_sawn_usd_m3": 763.64,
+      "baltic_dry_index": 1473.0,
+      "usd_xaf_rate": 591.96,
+      "manganese_export_kt": 749.6,
+      "oil_export_mbbl": 6.43,
+      "wood_export_km3": 116.3,
+      "owendo_vessel_calls": 77,
+      "port_gentil_vessel_calls": 48,
+      "total_vessel_calls": 125,
+      "mean_wait_owendo_hours": 24.4,
+      "mean_wait_port_gentil_hours": 16.2,
+      "manganese_revenue_bn_xaf": 86.92,
+      "oil_revenue_bn_xaf": 278.7,
+      "wood_revenue_bn_xaf": 52.57,
+      "total_export_revenue_bn_xaf": 418.19
+    },
+    {
+      "date": "2024-11-01",
+      "year": 2024,
+      "month": 11,
+      "period_label": "2024-11",
+      "brent_crude_usd_bbl": 77.46,
+      "rabi_light_usd_bbl": 76.79,
+      "manganese_44_usd_dmtu": 4.61,
+      "manganese_44_usd_t": 191.32,
+      "okoume_sawn_eur_m3": 695.78,
+      "okoume_sawn_usd_m3": 762.92,
+      "baltic_dry_index": 1376.0,
+      "usd_xaf_rate": 598.23,
+      "manganese_export_kt": 749.1,
+      "oil_export_mbbl": 6.11,
+      "wood_export_km3": 119.9,
+      "owendo_vessel_calls": 75,
+      "port_gentil_vessel_calls": 49,
+      "total_vessel_calls": 124,
+      "mean_wait_owendo_hours": 23.3,
+      "mean_wait_port_gentil_hours": 17.5,
+      "manganese_revenue_bn_xaf": 85.74,
+      "oil_revenue_bn_xaf": 280.68,
+      "wood_revenue_bn_xaf": 54.72,
+      "total_export_revenue_bn_xaf": 421.14
+    },
+    {
+      "date": "2024-12-01",
+      "year": 2024,
+      "month": 12,
+      "period_label": "2024-12",
+      "brent_crude_usd_bbl": 77.4,
+      "rabi_light_usd_bbl": 76.38,
+      "manganese_44_usd_dmtu": 4.73,
+      "manganese_44_usd_t": 196.3,
+      "okoume_sawn_eur_m3": 711.09,
+      "okoume_sawn_usd_m3": 774.59,
+      "baltic_dry_index": 1408.0,
+      "usd_xaf_rate": 602.18,
+      "manganese_export_kt": 868.1,
+      "oil_export_mbbl": 6.02,
+      "wood_export_km3": 131.8,
+      "owendo_vessel_calls": 78,
+      "port_gentil_vessel_calls": 48,
+      "total_vessel_calls": 126,
+      "mean_wait_owendo_hours": 25.3,
+      "mean_wait_port_gentil_hours": 17.7,
+      "manganese_revenue_bn_xaf": 102.62,
+      "oil_revenue_bn_xaf": 276.89,
+      "wood_revenue_bn_xaf": 61.48,
+      "total_export_revenue_bn_xaf": 440.99
+    },
+    {
+      "date": "2025-01-01",
+      "year": 2025,
+      "month": 1,
+      "period_label": "2025-01",
+      "brent_crude_usd_bbl": 73.69,
+      "rabi_light_usd_bbl": 72.51,
+      "manganese_44_usd_dmtu": 5.23,
+      "manganese_44_usd_t": 217.05,
+      "okoume_sawn_eur_m3": 711.58,
+      "okoume_sawn_usd_m3": 763.55,
+      "baltic_dry_index": 1453.0,
+      "usd_xaf_rate": 611.31,
+      "manganese_export_kt": 864.2,
+      "oil_export_mbbl": 6.0,
+      "wood_export_km3": 139.9,
+      "owendo_vessel_calls": 82,
+      "port_gentil_vessel_calls": 52,
+      "total_vessel_calls": 134,
+      "mean_wait_owendo_hours": 26.5,
+      "mean_wait_port_gentil_hours": 16.7,
+      "manganese_revenue_bn_xaf": 114.67,
+      "oil_revenue_bn_xaf": 265.96,
+      "wood_revenue_bn_xaf": 65.3,
+      "total_export_revenue_bn_xaf": 445.93
+    },
+    {
+      "date": "2025-02-01",
+      "year": 2025,
+      "month": 2,
+      "period_label": "2025-02",
+      "brent_crude_usd_bbl": 77.88,
+      "rabi_light_usd_bbl": 76.55,
+      "manganese_44_usd_dmtu": 5.56,
+      "manganese_44_usd_t": 230.74,
+      "okoume_sawn_eur_m3": 717.57,
+      "okoume_sawn_usd_m3": 767.89,
+      "baltic_dry_index": 1601.0,
+      "usd_xaf_rate": 612.97,
+      "manganese_export_kt": 877.9,
+      "oil_export_mbbl": 6.35,
+      "wood_export_km3": 138.7,
+      "owendo_vessel_calls": 83,
+      "port_gentil_vessel_calls": 50,
+      "total_vessel_calls": 133,
+      "mean_wait_owendo_hours": 26.1,
+      "mean_wait_port_gentil_hours": 16.9,
+      "manganese_revenue_bn_xaf": 124.17,
+      "oil_revenue_bn_xaf": 297.96,
+      "wood_revenue_bn_xaf": 65.29,
+      "total_export_revenue_bn_xaf": 487.42
+    },
+    {
+      "date": "2025-03-01",
+      "year": 2025,
+      "month": 3,
+      "period_label": "2025-03",
+      "brent_crude_usd_bbl": 77.24,
+      "rabi_light_usd_bbl": 75.99,
+      "manganese_44_usd_dmtu": 5.41,
+      "manganese_44_usd_t": 224.52,
+      "okoume_sawn_eur_m3": 721.11,
+      "okoume_sawn_usd_m3": 768.21,
+      "baltic_dry_index": 1778.0,
+      "usd_xaf_rate": 615.74,
+      "manganese_export_kt": 862.1,
+      "oil_export_mbbl": 6.37,
+      "wood_export_km3": 136.2,
+      "owendo_vessel_calls": 82,
+      "port_gentil_vessel_calls": 56,
+      "total_vessel_calls": 138,
+      "mean_wait_owendo_hours": 25.4,
+      "mean_wait_port_gentil_hours": 18.0,
+      "manganese_revenue_bn_xaf": 119.18,
+      "oil_revenue_bn_xaf": 298.05,
+      "wood_revenue_bn_xaf": 64.42,
+      "total_export_revenue_bn_xaf": 481.65
+    },
+    {
+      "date": "2025-04-01",
+      "year": 2025,
+      "month": 4,
+      "period_label": "2025-04",
+      "brent_crude_usd_bbl": 80.54,
+      "rabi_light_usd_bbl": 79.47,
+      "manganese_44_usd_dmtu": 5.75,
+      "manganese_44_usd_t": 238.62,
+      "okoume_sawn_eur_m3": 725.29,
+      "okoume_sawn_usd_m3": 777.8,
+      "baltic_dry_index": 1853.0,
+      "usd_xaf_rate": 611.67,
+      "manganese_export_kt": 767.9,
+      "oil_export_mbbl": 6.02,
+      "wood_export_km3": 123.2,
+      "owendo_vessel_calls": 76,
+      "port_gentil_vessel_calls": 49,
+      "total_vessel_calls": 125,
+      "mean_wait_owendo_hours": 24.3,
+      "mean_wait_port_gentil_hours": 16.8,
+      "manganese_revenue_bn_xaf": 112.08,
+      "oil_revenue_bn_xaf": 292.63,
+      "wood_revenue_bn_xaf": 58.61,
+      "total_export_revenue_bn_xaf": 463.32
+    },
+    {
+      "date": "2025-05-01",
+      "year": 2025,
+      "month": 5,
+      "period_label": "2025-05",
+      "brent_crude_usd_bbl": 83.48,
+      "rabi_light_usd_bbl": 82.58,
+      "manganese_44_usd_dmtu": 5.63,
+      "manganese_44_usd_t": 233.64,
+      "okoume_sawn_eur_m3": 717.77,
+      "okoume_sawn_usd_m3": 776.33,
+      "baltic_dry_index": 2028.0,
+      "usd_xaf_rate": 606.48,
+      "manganese_export_kt": 892.0,
+      "oil_export_mbbl": 6.1,
+      "wood_export_km3": 139.8,
+      "owendo_vessel_calls": 87,
+      "port_gentil_vessel_calls": 49,
+      "total_vessel_calls": 136,
+      "mean_wait_owendo_hours": 25.8,
+      "mean_wait_port_gentil_hours": 17.6,
+      "manganese_revenue_bn_xaf": 126.39,
+      "oil_revenue_bn_xaf": 305.51,
+      "wood_revenue_bn_xaf": 65.82,
+      "total_export_revenue_bn_xaf": 497.72
+    },
+    {
+      "date": "2025-06-01",
+      "year": 2025,
+      "month": 6,
+      "period_label": "2025-06",
+      "brent_crude_usd_bbl": 77.06,
+      "rabi_light_usd_bbl": 76.18,
+      "manganese_44_usd_dmtu": 5.66,
+      "manganese_44_usd_t": 234.89,
+      "okoume_sawn_eur_m3": 694.87,
+      "okoume_sawn_usd_m3": 752.82,
+      "baltic_dry_index": 2126.0,
+      "usd_xaf_rate": 605.46,
+      "manganese_export_kt": 890.3,
+      "oil_export_mbbl": 6.14,
+      "wood_export_km3": 139.9,
+      "owendo_vessel_calls": 85,
+      "port_gentil_vessel_calls": 52,
+      "total_vessel_calls": 137,
+      "mean_wait_owendo_hours": 27.7,
+      "mean_wait_port_gentil_hours": 18.1,
+      "manganese_revenue_bn_xaf": 126.62,
+      "oil_revenue_bn_xaf": 283.2,
+      "wood_revenue_bn_xaf": 63.77,
+      "total_export_revenue_bn_xaf": 473.59
+    },
+    {
+      "date": "2025-07-01",
+      "year": 2025,
+      "month": 7,
+      "period_label": "2025-07",
+      "brent_crude_usd_bbl": 80.34,
+      "rabi_light_usd_bbl": 79.55,
+      "manganese_44_usd_dmtu": 5.58,
+      "manganese_44_usd_t": 231.57,
+      "okoume_sawn_eur_m3": 697.49,
+      "okoume_sawn_usd_m3": 761.02,
+      "baltic_dry_index": 1990.0,
+      "usd_xaf_rate": 601.2,
+      "manganese_export_kt": 903.0,
+      "oil_export_mbbl": 6.53,
+      "wood_export_km3": 142.9,
+      "owendo_vessel_calls": 87,
+      "port_gentil_vessel_calls": 52,
+      "total_vessel_calls": 139,
+      "mean_wait_owendo_hours": 24.0,
+      "mean_wait_port_gentil_hours": 17.5,
+      "manganese_revenue_bn_xaf": 125.72,
+      "oil_revenue_bn_xaf": 312.3,
+      "wood_revenue_bn_xaf": 65.38,
+      "total_export_revenue_bn_xaf": 503.4
+    },
+    {
+      "date": "2025-08-01",
+      "year": 2025,
+      "month": 8,
+      "period_label": "2025-08",
+      "brent_crude_usd_bbl": 77.31,
+      "rabi_light_usd_bbl": 76.34,
+      "manganese_44_usd_dmtu": 5.31,
+      "manganese_44_usd_t": 220.36,
+      "okoume_sawn_eur_m3": 697.02,
+      "okoume_sawn_usd_m3": 766.82,
+      "baltic_dry_index": 1877.0,
+      "usd_xaf_rate": 596.25,
+      "manganese_export_kt": 912.8,
+      "oil_export_mbbl": 6.42,
+      "wood_export_km3": 140.9,
+      "owendo_vessel_calls": 82,
+      "port_gentil_vessel_calls": 54,
+      "total_vessel_calls": 136,
+      "mean_wait_owendo_hours": 27.0,
+      "mean_wait_port_gentil_hours": 19.8,
+      "manganese_revenue_bn_xaf": 119.93,
+      "oil_revenue_bn_xaf": 292.22,
+      "wood_revenue_bn_xaf": 64.42,
+      "total_export_revenue_bn_xaf": 476.57
+    },
+    {
+      "date": "2025-09-01",
+      "year": 2025,
+      "month": 9,
+      "period_label": "2025-09",
+      "brent_crude_usd_bbl": 74.31,
+      "rabi_light_usd_bbl": 73.31,
+      "manganese_44_usd_dmtu": 5.28,
+      "manganese_44_usd_t": 219.12,
+      "okoume_sawn_eur_m3": 694.13,
+      "okoume_sawn_usd_m3": 771.14,
+      "baltic_dry_index": 1681.0,
+      "usd_xaf_rate": 590.45,
+      "manganese_export_kt": 898.7,
+      "oil_export_mbbl": 6.53,
+      "wood_export_km3": 146.1,
+      "owendo_vessel_calls": 85,
+      "port_gentil_vessel_calls": 50,
+      "total_vessel_calls": 135,
+      "mean_wait_owendo_hours": 25.2,
+      "mean_wait_port_gentil_hours": 17.2,
+      "manganese_revenue_bn_xaf": 116.27,
+      "oil_revenue_bn_xaf": 282.66,
+      "wood_revenue_bn_xaf": 66.52,
+      "total_export_revenue_bn_xaf": 465.45
+    },
+    {
+      "date": "2025-10-01",
+      "year": 2025,
+      "month": 10,
+      "period_label": "2025-10",
+      "brent_crude_usd_bbl": 74.33,
+      "rabi_light_usd_bbl": 73.24,
+      "manganese_44_usd_dmtu": 4.91,
+      "manganese_44_usd_t": 203.77,
+      "okoume_sawn_eur_m3": 710.84,
+      "okoume_sawn_usd_m3": 786.32,
+      "baltic_dry_index": 1631.0,
+      "usd_xaf_rate": 592.99,
+      "manganese_export_kt": 762.8,
+      "oil_export_mbbl": 6.53,
+      "wood_export_km3": 123.4,
+      "owendo_vessel_calls": 83,
+      "port_gentil_vessel_calls": 54,
+      "total_vessel_calls": 137,
+      "mean_wait_owendo_hours": 24.8,
+      "mean_wait_port_gentil_hours": 18.8,
+      "manganese_revenue_bn_xaf": 92.17,
+      "oil_revenue_bn_xaf": 283.6,
+      "wood_revenue_bn_xaf": 57.54,
+      "total_export_revenue_bn_xaf": 433.31
+    },
+    {
+      "date": "2025-11-01",
+      "year": 2025,
+      "month": 11,
+      "period_label": "2025-11",
+      "brent_crude_usd_bbl": 74.09,
+      "rabi_light_usd_bbl": 72.5,
+      "manganese_44_usd_dmtu": 5.03,
+      "manganese_44_usd_t": 208.75,
+      "okoume_sawn_eur_m3": 707.82,
+      "okoume_sawn_usd_m3": 773.32,
+      "baltic_dry_index": 1475.0,
+      "usd_xaf_rate": 600.4,
+      "manganese_export_kt": 806.3,
+      "oil_export_mbbl": 6.33,
+      "wood_export_km3": 124.1,
+      "owendo_vessel_calls": 84,
+      "port_gentil_vessel_calls": 53,
+      "total_vessel_calls": 137,
+      "mean_wait_owendo_hours": 26.4,
+      "mean_wait_port_gentil_hours": 16.9,
+      "manganese_revenue_bn_xaf": 101.06,
+      "oil_revenue_bn_xaf": 275.54,
+      "wood_revenue_bn_xaf": 57.62,
+      "total_export_revenue_bn_xaf": 434.22
+    },
+    {
+      "date": "2025-12-01",
+      "year": 2025,
+      "month": 12,
+      "period_label": "2025-12",
+      "brent_crude_usd_bbl": 72.76,
+      "rabi_light_usd_bbl": 71.76,
+      "manganese_44_usd_dmtu": 5.15,
+      "manganese_44_usd_t": 213.73,
+      "okoume_sawn_eur_m3": 714.23,
+      "okoume_sawn_usd_m3": 782.76,
+      "baltic_dry_index": 1359.0,
+      "usd_xaf_rate": 598.53,
+      "manganese_export_kt": 927.1,
+      "oil_export_mbbl": 6.12,
+      "wood_export_km3": 145.0,
+      "owendo_vessel_calls": 90,
+      "port_gentil_vessel_calls": 53,
+      "total_vessel_calls": 143,
+      "mean_wait_owendo_hours": 29.7,
+      "mean_wait_port_gentil_hours": 18.4,
+      "manganese_revenue_bn_xaf": 118.6,
+      "oil_revenue_bn_xaf": 262.86,
+      "wood_revenue_bn_xaf": 67.93,
+      "total_export_revenue_bn_xaf": 449.39
+    }
+  ],
+  "ports_geojson": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "id": "0",
+        "type": "Feature",
+        "properties": {
+          "terminal_id": "OWD-PMO",
+          "name": "Port Minéralier d'Owendo (PMO - COMILOG / Eramet)",
+          "city": "Owendo (Grand Libreville)",
+          "hub": "Owendo",
+          "operator": "COMILOG / Eramet & OPRAG",
+          "primary_cargo": "Minerai de Manganèse (Moanda) & Silico-Manganèse",
+          "max_draft_m": 13.5,
+          "num_berths": 3,
+          "berth_occupancy_ratio": 0.78,
+          "mean_wait_hours": 24.5,
+          "ref_wait_hours": 36.0,
+          "handling_rate_tph": 2850.0,
+          "max_handling_rate_tph": 3400.0,
+          "annual_throughput_mt": 7.4,
+          "water_density_t_m3": 1.018,
+          "center_lat": 0.2815,
+          "center_lon": 9.5125,
+          "erlang_c_wait_prob": 0.615,
+          "wait_penalty_factor": 0.751,
+          "efficiency_factor": 0.952,
+          "congestion_factor": 0.866,
+          "ifpp_score": 61.9,
+          "ifpp_regime": "Tension Capacitaire / Congestion"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                9.506,
+                0.2765
+              ],
+              [
+                9.5195,
+                0.2765
+              ],
+              [
+                9.5195,
+                0.2865
+              ],
+              [
+                9.506,
+                0.2865
+              ],
+              [
+                9.506,
+                0.2765
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "1",
+        "type": "Feature",
+        "properties": {
+          "terminal_id": "OWD-NOIP",
+          "name": "Nouveau Port International d'Owendo (NOIP - Arise P&L)",
+          "city": "Owendo (Grand Libreville)",
+          "hub": "Owendo",
+          "operator": "Owendo Mineral Port (OMP) / Arise Ports & Logistics",
+          "primary_cargo": "Manganèse (NGM/CICMHZ), Bois ZES Nkok, Clinker & Vracs",
+          "max_draft_m": 14.0,
+          "num_berths": 4,
+          "berth_occupancy_ratio": 0.74,
+          "mean_wait_hours": 19.2,
+          "ref_wait_hours": 36.0,
+          "handling_rate_tph": 3100.0,
+          "max_handling_rate_tph": 3500.0,
+          "annual_throughput_mt": 4.9,
+          "water_density_t_m3": 1.018,
+          "center_lat": 0.272,
+          "center_lon": 9.524,
+          "erlang_c_wait_prob": 0.493,
+          "wait_penalty_factor": 0.799,
+          "efficiency_factor": 0.967,
+          "congestion_factor": 0.88,
+          "ifpp_score": 68.0,
+          "ifpp_regime": "Flux Soutenu / Vigilance Rade"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                9.5195,
+                0.2665
+              ],
+              [
+                9.5315,
+                0.2665
+              ],
+              [
+                9.5315,
+                0.2775
+              ],
+              [
+                9.5195,
+                0.2775
+              ],
+              [
+                9.5195,
+                0.2665
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "2",
+        "type": "Feature",
+        "properties": {
+          "terminal_id": "OWD-OCT",
+          "name": "Port Commercial d'Owendo (OCT - Terminal Conteneurs)",
+          "city": "Owendo (Grand Libreville)",
+          "hub": "Owendo",
+          "operator": "Owendo Container Terminal (AGL / OPRAG)",
+          "primary_cargo": "Conteneurs EVP, Bois scié/placage Okoumé (Nkok), Marchandises générales",
+          "max_draft_m": 12.5,
+          "num_berths": 3,
+          "berth_occupancy_ratio": 0.81,
+          "mean_wait_hours": 27.8,
+          "ref_wait_hours": 36.0,
+          "handling_rate_tph": 1650.0,
+          "max_handling_rate_tph": 2100.0,
+          "annual_throughput_mt": 2.8,
+          "water_density_t_m3": 1.018,
+          "center_lat": 0.291,
+          "center_lon": 9.4985,
+          "erlang_c_wait_prob": 0.664,
+          "wait_penalty_factor": 0.723,
+          "efficiency_factor": 0.935,
+          "congestion_factor": 0.856,
+          "ifpp_score": 57.8,
+          "ifpp_regime": "Tension Capacitaire / Congestion"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                9.491,
+                0.2855
+              ],
+              [
+                9.5055,
+                0.2855
+              ],
+              [
+                9.5055,
+                0.2965
+              ],
+              [
+                9.491,
+                0.2965
+              ],
+              [
+                9.491,
+                0.2855
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "3",
+        "type": "Feature",
+        "properties": {
+          "terminal_id": "OWD-RADE",
+          "name": "Rade de Mouillage & Zone de Transbordement Estuaire du Komo",
+          "city": "Estuaire du Komo (Owendo / Pointe Denis)",
+          "hub": "Owendo",
+          "operator": "Capitainerie OPRAG / Marine Marchande",
+          "primary_cargo": "Mouillage d'attente AIS & Allègement Capesize/Panamax",
+          "max_draft_m": 17.5,
+          "num_berths": 8,
+          "berth_occupancy_ratio": 0.68,
+          "mean_wait_hours": 31.4,
+          "ref_wait_hours": 40.0,
+          "handling_rate_tph": 2200.0,
+          "max_handling_rate_tph": 3000.0,
+          "annual_throughput_mt": 6.2,
+          "water_density_t_m3": 1.02,
+          "center_lat": 0.264,
+          "center_lon": 9.442,
+          "erlang_c_wait_prob": 0.24,
+          "wait_penalty_factor": 0.719,
+          "efficiency_factor": 0.917,
+          "congestion_factor": 0.898,
+          "ifpp_score": 59.2,
+          "ifpp_regime": "Tension Capacitaire / Congestion"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                9.415,
+                0.242
+              ],
+              [
+                9.468,
+                0.242
+              ],
+              [
+                9.468,
+                0.285
+              ],
+              [
+                9.415,
+                0.285
+              ],
+              [
+                9.415,
+                0.242
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "4",
+        "type": "Feature",
+        "properties": {
+          "terminal_id": "POG-CAPLOPEZ",
+          "name": "Terminal Pétrolier & Gazier du Cap Lopez (Perenco / Assala)",
+          "city": "Port-Gentil (Cap Lopez - Ogooué-Maritime)",
+          "hub": "Port-Gentil",
+          "operator": "Perenco Oil & Gas Gabon / Assala Energy",
+          "primary_cargo": "Pétrole Brut (Rabi Light, Mandji) & Unité FLNG GNL Cap Lopez",
+          "max_draft_m": 21.0,
+          "num_berths": 3,
+          "berth_occupancy_ratio": 0.71,
+          "mean_wait_hours": 15.6,
+          "ref_wait_hours": 36.0,
+          "handling_rate_tph": 5400.0,
+          "max_handling_rate_tph": 6200.0,
+          "annual_throughput_mt": 9.8,
+          "water_density_t_m3": 1.025,
+          "center_lat": -0.633,
+          "center_lon": 8.718,
+          "erlang_c_wait_prob": 0.507,
+          "wait_penalty_factor": 0.834,
+          "efficiency_factor": 0.962,
+          "congestion_factor": 0.889,
+          "ifpp_score": 71.3,
+          "ifpp_regime": "Flux Soutenu / Vigilance Rade"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                8.698,
+                -0.652
+              ],
+              [
+                8.738,
+                -0.652
+              ],
+              [
+                8.738,
+                -0.614
+              ],
+              [
+                8.698,
+                -0.614
+              ],
+              [
+                8.698,
+                -0.652
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "5",
+        "type": "Feature",
+        "properties": {
+          "terminal_id": "POG-MOLE",
+          "name": "Port en Eau Profonde & Base Offshore de Port-Gentil",
+          "city": "Port-Gentil (Baie du Cap Lopez)",
+          "hub": "Port-Gentil",
+          "operator": "OPRAG / Logistique Offshore & Pêche Industrielle",
+          "primary_cargo": "Ravitailleurs Offshore (PSV/AHTS), Équipements Pétroliers & Cabotage",
+          "max_draft_m": 11.5,
+          "num_berths": 5,
+          "berth_occupancy_ratio": 0.64,
+          "mean_wait_hours": 11.8,
+          "ref_wait_hours": 30.0,
+          "handling_rate_tph": 980.0,
+          "max_handling_rate_tph": 1300.0,
+          "annual_throughput_mt": 1.6,
+          "water_density_t_m3": 1.024,
+          "center_lat": -0.714,
+          "center_lon": 8.792,
+          "erlang_c_wait_prob": 0.289,
+          "wait_penalty_factor": 0.848,
+          "efficiency_factor": 0.924,
+          "congestion_factor": 0.91,
+          "ifpp_score": 71.3,
+          "ifpp_regime": "Flux Soutenu / Vigilance Rade"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                8.778,
+                -0.728
+              ],
+              [
+                8.808,
+                -0.728
+              ],
+              [
+                8.808,
+                -0.7
+              ],
+              [
+                8.778,
+                -0.7
+              ],
+              [
+                8.778,
+                -0.728
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "vessels_geojson": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "id": "0",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "355529000",
+          "imo": "9452634",
+          "vessel_name": "JACOB H",
+          "flag": "Panama",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "cargo_subtype": "Minerai de Manganèse 44% Mn (COMILOG)",
+          "destination": "Chine - Tianjin",
+          "destination_region": "Chine",
+          "length_m": 190.0,
+          "beam_m": 32.26,
+          "dwt_tonnes": 58470,
+          "draft_arrival_m": 6.2,
+          "draft_departure_m": 12.65,
+          "wait_hours": 18.5,
+          "berth_hours": 34.0,
+          "speed_knots": 0.1,
+          "heading_deg": 142,
+          "lat": 0.2812,
+          "lon": 9.5118,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 5271.3,
+          "tpc_tonnes_per_cm": 53.66,
+          "delta_draft_m": 6.45,
+          "gross_displacement_tonnes": 34375.4,
+          "estimated_cargo_tonnes": 33172.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 7.09,
+          "cargo_value_bn_xaf": 4.24
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.5118,
+            0.2812
+          ]
+        }
+      },
+      {
+        "id": "1",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092156",
+          "imo": "9540871",
+          "vessel_name": "PAUL OLDENDORFF",
+          "flag": "Liberia",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Owendo",
+          "terminal_id": "OWD-NOIP",
+          "cargo_subtype": "Minerai de Manganèse (Moanda / NOIP Arise)",
+          "destination": "Chine - Qingdao",
+          "destination_region": "Chine",
+          "length_m": 229.0,
+          "beam_m": 32.26,
+          "dwt_tonnes": 81250,
+          "draft_arrival_m": 6.4,
+          "draft_departure_m": 13.15,
+          "wait_hours": 14.0,
+          "berth_hours": 29.5,
+          "speed_knots": 0.0,
+          "heading_deg": 158,
+          "lat": 0.2718,
+          "lon": 9.5245,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 6353.3,
+          "tpc_tonnes_per_cm": 64.68,
+          "delta_draft_m": 6.75,
+          "gross_displacement_tonnes": 43358.5,
+          "estimated_cargo_tonnes": 41841.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 8.94,
+          "cargo_value_bn_xaf": 5.35
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.5245,
+            0.2718
+          ]
+        }
+      },
+      {
+        "id": "2",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092761",
+          "imo": "9623570",
+          "vessel_name": "WILLIAM OLDENDORFF",
+          "flag": "Liberia",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "Au mouillage (Rade)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-RADE",
+          "cargo_subtype": "Minerai de Manganèse 44% Mn (Allègement Rade Komo)",
+          "destination": "Chine - Qinzhou",
+          "destination_region": "Chine",
+          "length_m": 292.0,
+          "beam_m": 45.0,
+          "dwt_tonnes": 179100,
+          "draft_arrival_m": 8.1,
+          "draft_departure_m": 16.4,
+          "wait_hours": 38.0,
+          "berth_hours": 52.0,
+          "speed_knots": 0.3,
+          "heading_deg": 245,
+          "lat": 0.261,
+          "lon": 9.439,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 11300.4,
+          "tpc_tonnes_per_cm": 115.04,
+          "delta_draft_m": 8.3,
+          "gross_displacement_tonnes": 94829.5,
+          "estimated_cargo_tonnes": 91510.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 19.56,
+          "cargo_value_bn_xaf": 11.71
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.439,
+            0.261
+          ]
+        }
+      },
+      {
+        "id": "3",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636022865",
+          "imo": "9241205",
+          "vessel_name": "MSC LARA III",
+          "flag": "Liberia",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Owendo",
+          "terminal_id": "OWD-OCT",
+          "cargo_subtype": "Bois Okoumé Scié & Placage (ZES de Nkok) - Gabon Feeder",
+          "destination": "Europe - Le Havre / Anvers",
+          "destination_region": "Europe",
+          "length_m": 210.0,
+          "beam_m": 30.2,
+          "dwt_tonnes": 34600,
+          "draft_arrival_m": 8.4,
+          "draft_departure_m": 11.65,
+          "wait_hours": 16.5,
+          "berth_hours": 24.0,
+          "speed_knots": 0.0,
+          "heading_deg": 128,
+          "lat": 0.2908,
+          "lon": 9.498,
+          "waterplane_coeff_cwp": 0.76,
+          "waterplane_area_m2": 4819.9,
+          "tpc_tonnes_per_cm": 49.07,
+          "delta_draft_m": 3.25,
+          "gross_displacement_tonnes": 15837.8,
+          "estimated_cargo_tonnes": 15283.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 17.35,
+          "cargo_value_bn_xaf": 10.38
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.498,
+            0.2908
+          ]
+        }
+      },
+      {
+        "id": "4",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092155",
+          "imo": "9540869",
+          "vessel_name": "PHILIPP OLDENDORFF",
+          "flag": "Liberia",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "Au mouillage (Rade)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-RADE",
+          "cargo_subtype": "Minerai de Manganèse 44% Mn (Transbordement Barges)",
+          "destination": "Chine - Tianjin",
+          "destination_region": "Chine",
+          "length_m": 255.0,
+          "beam_m": 43.0,
+          "dwt_tonnes": 115000,
+          "draft_arrival_m": 7.3,
+          "draft_departure_m": 14.8,
+          "wait_hours": 33.5,
+          "berth_hours": 46.0,
+          "speed_knots": 0.4,
+          "heading_deg": 260,
+          "lat": 0.2725,
+          "lon": 9.451,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 9429.9,
+          "tpc_tonnes_per_cm": 96.0,
+          "delta_draft_m": 7.5,
+          "gross_displacement_tonnes": 71505.6,
+          "estimated_cargo_tonnes": 69003.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 14.75,
+          "cargo_value_bn_xaf": 8.83
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.451,
+            0.2725
+          ]
+        }
+      },
+      {
+        "id": "5",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092915",
+          "imo": "9498896",
+          "vessel_name": "ALBERT OLDENDORFF",
+          "flag": "Liberia",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "En approche (Chenal)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "cargo_subtype": "Minerai de Manganèse 44% Mn (COMILOG)",
+          "destination": "Inde - Visakhapatnam",
+          "destination_region": "Inde",
+          "length_m": 199.9,
+          "beam_m": 32.26,
+          "dwt_tonnes": 63500,
+          "draft_arrival_m": 5.95,
+          "draft_departure_m": 12.4,
+          "wait_hours": 21.0,
+          "berth_hours": 30.0,
+          "speed_knots": 9.4,
+          "heading_deg": 102,
+          "lat": 0.289,
+          "lon": 9.378,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 5545.9,
+          "tpc_tonnes_per_cm": 56.46,
+          "delta_draft_m": 6.45,
+          "gross_displacement_tonnes": 36166.5,
+          "estimated_cargo_tonnes": 34901.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 7.46,
+          "cargo_value_bn_xaf": 4.47
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.378,
+            0.289
+          ]
+        }
+      },
+      {
+        "id": "6",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "228402900",
+          "imo": "9839167",
+          "vessel_name": "CMA CGM TROCADERO",
+          "flag": "France",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "status_ais": "Au mouillage (Rade)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-OCT",
+          "cargo_subtype": "Bois Placage Okoumé ZES Nkok & Conteneurs EURAF",
+          "destination": "Europe - Rotterdam / Anvers",
+          "destination_region": "Europe",
+          "length_m": 210.0,
+          "beam_m": 29.8,
+          "dwt_tonnes": 38200,
+          "draft_arrival_m": 8.8,
+          "draft_departure_m": 11.85,
+          "wait_hours": 28.0,
+          "berth_hours": 26.0,
+          "speed_knots": 0.2,
+          "heading_deg": 230,
+          "lat": 0.252,
+          "lon": 9.428,
+          "waterplane_coeff_cwp": 0.76,
+          "waterplane_area_m2": 4756.1,
+          "tpc_tonnes_per_cm": 48.42,
+          "delta_draft_m": 3.05,
+          "gross_displacement_tonnes": 14666.3,
+          "estimated_cargo_tonnes": 14153.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 16.06,
+          "cargo_value_bn_xaf": 9.61
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.428,
+            0.252
+          ]
+        }
+      },
+      {
+        "id": "7",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636021337",
+          "imo": "9924182",
+          "vessel_name": "MAERSK CAMBRIDGE",
+          "flag": "Liberia",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Owendo",
+          "terminal_id": "OWD-NOIP",
+          "cargo_subtype": "Bois Tropical Scié & Contreplaqué (GSEZ Nkok)",
+          "destination": "Inde - Mundra",
+          "destination_region": "Inde",
+          "length_m": 182.0,
+          "beam_m": 28.4,
+          "dwt_tonnes": 29400,
+          "draft_arrival_m": 7.1,
+          "draft_departure_m": 10.6,
+          "wait_hours": 15.0,
+          "berth_hours": 22.0,
+          "speed_knots": 0.0,
+          "heading_deg": 155,
+          "lat": 0.2695,
+          "lon": 9.528,
+          "waterplane_coeff_cwp": 0.76,
+          "waterplane_area_m2": 3928.3,
+          "tpc_tonnes_per_cm": 39.99,
+          "delta_draft_m": 3.5,
+          "gross_displacement_tonnes": 13900.9,
+          "estimated_cargo_tonnes": 13414.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 15.22,
+          "cargo_value_bn_xaf": 9.11
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.528,
+            0.2695
+          ]
+        }
+      },
+      {
+        "id": "8",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092816",
+          "imo": "9463633",
+          "vessel_name": "ROLAND OLDENDORFF",
+          "flag": "Liberia",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "En approche (Chenal)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "cargo_subtype": "Minerai de Manganèse & Silico-Manganèse (Moanda)",
+          "destination": "Europe - Dunkerque / Porsgrunn",
+          "destination_region": "Europe",
+          "length_m": 199.9,
+          "beam_m": 32.24,
+          "dwt_tonnes": 61200,
+          "draft_arrival_m": 5.8,
+          "draft_departure_m": 12.1,
+          "wait_hours": 19.5,
+          "berth_hours": 28.0,
+          "speed_knots": 11.2,
+          "heading_deg": 98,
+          "lat": 0.304,
+          "lon": 9.335,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 5542.5,
+          "tpc_tonnes_per_cm": 56.42,
+          "delta_draft_m": 6.3,
+          "gross_displacement_tonnes": 35303.6,
+          "estimated_cargo_tonnes": 34068.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 7.28,
+          "cargo_value_bn_xaf": 4.36
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.335,
+            0.304
+          ]
+        }
+      },
+      {
+        "id": "9",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636020282",
+          "imo": "9871086",
+          "vessel_name": "HENRY OLDENDORFF",
+          "flag": "Liberia",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "cargo_subtype": "Minerai de Manganèse 44% Mn",
+          "destination": "Chine - Rizhao",
+          "destination_region": "Chine",
+          "length_m": 229.0,
+          "beam_m": 32.26,
+          "dwt_tonnes": 82000,
+          "draft_arrival_m": 6.5,
+          "draft_departure_m": 13.3,
+          "wait_hours": 26.0,
+          "berth_hours": 35.0,
+          "speed_knots": 0.0,
+          "heading_deg": 146,
+          "lat": 0.2788,
+          "lon": 9.5162,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 6353.3,
+          "tpc_tonnes_per_cm": 64.68,
+          "delta_draft_m": 6.8,
+          "gross_displacement_tonnes": 43679.6,
+          "estimated_cargo_tonnes": 42151.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 9.01,
+          "cargo_value_bn_xaf": 5.39
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.5162,
+            0.2788
+          ]
+        }
+      },
+      {
+        "id": "10",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "355714000",
+          "imo": "9124366",
+          "vessel_name": "MSC IMMA III",
+          "flag": "Panama",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "status_ais": "En approche (Chenal)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-OCT",
+          "cargo_subtype": "Bois Ouvré Okoumé & Conteneurs CEMAC",
+          "destination": "Afrique CEMAC/CEDEAO",
+          "destination_region": "Afrique",
+          "length_m": 188.0,
+          "beam_m": 28.6,
+          "dwt_tonnes": 31000,
+          "draft_arrival_m": 8.1,
+          "draft_departure_m": 10.95,
+          "wait_hours": 22.0,
+          "berth_hours": 21.0,
+          "speed_knots": 10.6,
+          "heading_deg": 105,
+          "lat": 0.2965,
+          "lon": 9.361,
+          "waterplane_coeff_cwp": 0.76,
+          "waterplane_area_m2": 4086.4,
+          "tpc_tonnes_per_cm": 41.6,
+          "delta_draft_m": 2.85,
+          "gross_displacement_tonnes": 11774.8,
+          "estimated_cargo_tonnes": 11363.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 12.9,
+          "cargo_value_bn_xaf": 7.72
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.361,
+            0.2965
+          ]
+        }
+      },
+      {
+        "id": "11",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "538003521",
+          "imo": "9514004",
+          "vessel_name": "STELLAR EAGLE",
+          "flag": "Marshall Islands",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "Au mouillage (Rade)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-RADE",
+          "cargo_subtype": "Minerai de Manganèse 44% Mn",
+          "destination": "Inde - Haldia",
+          "destination_region": "Inde",
+          "length_m": 199.9,
+          "beam_m": 32.26,
+          "dwt_tonnes": 63800,
+          "draft_arrival_m": 6.1,
+          "draft_departure_m": 12.55,
+          "wait_hours": 31.0,
+          "berth_hours": 31.5,
+          "speed_knots": 0.2,
+          "heading_deg": 250,
+          "lat": 0.279,
+          "lon": 9.431,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 5545.9,
+          "tpc_tonnes_per_cm": 56.46,
+          "delta_draft_m": 6.45,
+          "gross_displacement_tonnes": 36166.5,
+          "estimated_cargo_tonnes": 34901.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 7.46,
+          "cargo_value_bn_xaf": 4.47
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.431,
+            0.279
+          ]
+        }
+      },
+      {
+        "id": "12",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "228397700",
+          "imo": "9839155",
+          "vessel_name": "CMA CGM MONTMARTRE",
+          "flag": "France",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Owendo",
+          "terminal_id": "OWD-OCT",
+          "cargo_subtype": "Bois Scié & Placage Okoumé (ZES de Nkok)",
+          "destination": "Chine - Shanghai / Ningbo",
+          "destination_region": "Chine",
+          "length_m": 195.0,
+          "beam_m": 30.0,
+          "dwt_tonnes": 33800,
+          "draft_arrival_m": 7.9,
+          "draft_departure_m": 11.4,
+          "wait_hours": 24.0,
+          "berth_hours": 25.0,
+          "speed_knots": 0.0,
+          "heading_deg": 132,
+          "lat": 0.2935,
+          "lon": 9.4945,
+          "waterplane_coeff_cwp": 0.76,
+          "waterplane_area_m2": 4446.0,
+          "tpc_tonnes_per_cm": 45.26,
+          "delta_draft_m": 3.5,
+          "gross_displacement_tonnes": 15732.9,
+          "estimated_cargo_tonnes": 15182.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 17.23,
+          "cargo_value_bn_xaf": 10.31
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.4945,
+            0.2935
+          ]
+        }
+      },
+      {
+        "id": "13",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636022830",
+          "imo": "9852028",
+          "vessel_name": "JENS OLDENDORFF",
+          "flag": "Liberia",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "Au mouillage (Rade)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-NOIP",
+          "cargo_subtype": "Minerai de Manganèse (NOIP)",
+          "destination": "Chine - Tianjin",
+          "destination_region": "Chine",
+          "length_m": 229.0,
+          "beam_m": 32.26,
+          "dwt_tonnes": 81200,
+          "draft_arrival_m": 6.35,
+          "draft_departure_m": 13.05,
+          "wait_hours": 20.5,
+          "berth_hours": 32.0,
+          "speed_knots": 0.3,
+          "heading_deg": 240,
+          "lat": 0.2485,
+          "lon": 9.456,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 6353.3,
+          "tpc_tonnes_per_cm": 64.68,
+          "delta_draft_m": 6.7,
+          "gross_displacement_tonnes": 43037.3,
+          "estimated_cargo_tonnes": 41531.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 8.88,
+          "cargo_value_bn_xaf": 5.31
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.456,
+            0.2485
+          ]
+        }
+      },
+      {
+        "id": "14",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "219126000",
+          "imo": "9456991",
+          "vessel_name": "RHINE MAERSK",
+          "flag": "Danemark",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "status_ais": "En approche (Chenal)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-OCT",
+          "cargo_subtype": "Conteneurs & Bois Ouvré ZES Nkok",
+          "destination": "Europe - Anvers / Rotterdam",
+          "destination_region": "Europe",
+          "length_m": 215.0,
+          "beam_m": 32.2,
+          "dwt_tonnes": 42100,
+          "draft_arrival_m": 8.2,
+          "draft_departure_m": 11.5,
+          "wait_hours": 14.5,
+          "berth_hours": 22.0,
+          "speed_knots": 8.5,
+          "heading_deg": 115,
+          "lat": 0.276,
+          "lon": 9.479,
+          "waterplane_coeff_cwp": 0.76,
+          "waterplane_area_m2": 5261.5,
+          "tpc_tonnes_per_cm": 53.56,
+          "delta_draft_m": 3.3,
+          "gross_displacement_tonnes": 17554.7,
+          "estimated_cargo_tonnes": 16940.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 19.23,
+          "cargo_value_bn_xaf": 11.51
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.479,
+            0.276
+          ]
+        }
+      },
+      {
+        "id": "15",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "538012387",
+          "imo": "9446374",
+          "vessel_name": "MT DIM",
+          "flag": "Marshall Islands",
+          "vessel_type": "Pétrolier (Crude Oil Tanker)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-CAPLOPEZ",
+          "cargo_subtype": "Pétrole Brut Rabi Light & Mandji (Suezmax)",
+          "destination": "Chine - Ningbo / Zhoushan",
+          "destination_region": "Chine",
+          "length_m": 274.0,
+          "beam_m": 48.0,
+          "dwt_tonnes": 158000,
+          "draft_arrival_m": 8.2,
+          "draft_departure_m": 16.65,
+          "wait_hours": 14.5,
+          "berth_hours": 32.0,
+          "speed_knots": 0.0,
+          "heading_deg": 335,
+          "lat": -0.6285,
+          "lon": 8.7195,
+          "waterplane_coeff_cwp": 0.88,
+          "waterplane_area_m2": 11573.8,
+          "tpc_tonnes_per_cm": 118.63,
+          "delta_draft_m": 8.45,
+          "gross_displacement_tonnes": 100243.2,
+          "estimated_cargo_tonnes": 96735.0,
+          "water_density_t_m3": 1.025,
+          "cargo_value_musd": 51.51,
+          "cargo_value_bn_xaf": 30.83
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            8.7195,
+            -0.6285
+          ]
+        }
+      },
+      {
+        "id": "16",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636022972",
+          "imo": "9273844",
+          "vessel_name": "AFRAMAX RIO",
+          "flag": "Liberia",
+          "vessel_type": "Pétrolier (Crude Oil Tanker)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-CAPLOPEZ",
+          "cargo_subtype": "Pétrole Brut Rabi Light (Assala / Perenco)",
+          "destination": "Europe - Rotterdam / Lavéra",
+          "destination_region": "Europe",
+          "length_m": 249.9,
+          "beam_m": 44.0,
+          "dwt_tonnes": 114000,
+          "draft_arrival_m": 7.6,
+          "draft_departure_m": 14.85,
+          "wait_hours": 12.0,
+          "berth_hours": 28.0,
+          "speed_knots": 0.1,
+          "heading_deg": 342,
+          "lat": -0.6375,
+          "lon": 8.724,
+          "waterplane_coeff_cwp": 0.88,
+          "waterplane_area_m2": 9676.1,
+          "tpc_tonnes_per_cm": 99.18,
+          "delta_draft_m": 7.25,
+          "gross_displacement_tonnes": 71905.7,
+          "estimated_cargo_tonnes": 69389.0,
+          "water_density_t_m3": 1.025,
+          "cargo_value_musd": 36.95,
+          "cargo_value_bn_xaf": 22.12
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            8.724,
+            -0.6375
+          ]
+        }
+      },
+      {
+        "id": "17",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "626004011",
+          "imo": "8420127",
+          "vessel_name": "FSO MAYUMBA",
+          "flag": "Gabon",
+          "vessel_type": "Pétrolier (Crude Oil Tanker)",
+          "status_ais": "Au mouillage (Rade)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-CAPLOPEZ",
+          "cargo_subtype": "Stockage & Exportation Pétrole Brut Offshore (Perenco Gabon)",
+          "destination": "Inde - Jamnagar / Kochi",
+          "destination_region": "Inde",
+          "length_m": 274.5,
+          "beam_m": 48.0,
+          "dwt_tonnes": 159500,
+          "draft_arrival_m": 8.4,
+          "draft_departure_m": 16.8,
+          "wait_hours": 19.5,
+          "berth_hours": 34.0,
+          "speed_knots": 0.3,
+          "heading_deg": 18,
+          "lat": -0.598,
+          "lon": 8.758,
+          "waterplane_coeff_cwp": 0.88,
+          "waterplane_area_m2": 11594.9,
+          "tpc_tonnes_per_cm": 118.85,
+          "delta_draft_m": 8.4,
+          "gross_displacement_tonnes": 99831.9,
+          "estimated_cargo_tonnes": 96338.0,
+          "water_density_t_m3": 1.025,
+          "cargo_value_musd": 51.3,
+          "cargo_value_bn_xaf": 30.7
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            8.758,
+            -0.598
+          ]
+        }
+      },
+      {
+        "id": "18",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636020763",
+          "imo": "9917488",
+          "vessel_name": "STAR ELIZABETH",
+          "flag": "Liberia",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "En approche (Chenal)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "cargo_subtype": "Minerai de Manganèse 44% Mn (COMILOG)",
+          "destination": "Chine - Qingdao",
+          "destination_region": "Chine",
+          "length_m": 229.0,
+          "beam_m": 32.26,
+          "dwt_tonnes": 81800,
+          "draft_arrival_m": 6.3,
+          "draft_departure_m": 13.1,
+          "wait_hours": 15.0,
+          "berth_hours": 27.5,
+          "speed_knots": 11.8,
+          "heading_deg": 124,
+          "lat": 0.268,
+          "lon": 9.382,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 6353.3,
+          "tpc_tonnes_per_cm": 64.68,
+          "delta_draft_m": 6.8,
+          "gross_displacement_tonnes": 43679.6,
+          "estimated_cargo_tonnes": 42151.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 9.01,
+          "cargo_value_bn_xaf": 5.39
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.382,
+            0.268
+          ]
+        }
+      },
+      {
+        "id": "19",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "253516000",
+          "imo": "9573608",
+          "vessel_name": "BOURBON LIBERTY 252",
+          "flag": "Luxembourg",
+          "vessel_type": "Ravitailleur Offshore (PSV/AHTS)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-MOLE",
+          "cargo_subtype": "Logistique Pétrolière Offshore (Champs Grondin / Torpille)",
+          "destination": "Afrique CEMAC/CEDEAO",
+          "destination_region": "Afrique",
+          "length_m": 88.8,
+          "beam_m": 19.0,
+          "dwt_tonnes": 4800,
+          "draft_arrival_m": 4.5,
+          "draft_departure_m": 6.45,
+          "wait_hours": 6.5,
+          "berth_hours": 14.0,
+          "speed_knots": 0.0,
+          "heading_deg": 75,
+          "lat": -0.7125,
+          "lon": 8.7935,
+          "waterplane_coeff_cwp": 0.79,
+          "waterplane_area_m2": 1332.9,
+          "tpc_tonnes_per_cm": 13.66,
+          "delta_draft_m": 1.95,
+          "gross_displacement_tonnes": 2664.1,
+          "estimated_cargo_tonnes": 2571.0,
+          "water_density_t_m3": 1.025,
+          "cargo_value_musd": 1.08,
+          "cargo_value_bn_xaf": 0.65
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            8.7935,
+            -0.7125
+          ]
+        }
+      },
+      {
+        "id": "20",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "228441600",
+          "imo": "9654282",
+          "vessel_name": "BOURBON EXPLORER 513",
+          "flag": "France",
+          "vessel_type": "Ravitailleur Offshore (PSV/AHTS)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-MOLE",
+          "cargo_subtype": "Support Plateformes Offshore Port-Gentil / Cap Lopez",
+          "destination": "Afrique CEMAC/CEDEAO",
+          "destination_region": "Afrique",
+          "length_m": 82.0,
+          "beam_m": 18.2,
+          "dwt_tonnes": 4200,
+          "draft_arrival_m": 4.3,
+          "draft_departure_m": 6.1,
+          "wait_hours": 5.0,
+          "berth_hours": 12.0,
+          "speed_knots": 0.0,
+          "heading_deg": 82,
+          "lat": -0.7185,
+          "lon": 8.798,
+          "waterplane_coeff_cwp": 0.79,
+          "waterplane_area_m2": 1179.0,
+          "tpc_tonnes_per_cm": 12.08,
+          "delta_draft_m": 1.8,
+          "gross_displacement_tonnes": 2175.2,
+          "estimated_cargo_tonnes": 2099.0,
+          "water_density_t_m3": 1.025,
+          "cargo_value_musd": 0.88,
+          "cargo_value_bn_xaf": 0.53
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            8.798,
+            -0.7185
+          ]
+        }
+      },
+      {
+        "id": "21",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636020700",
+          "imo": "9222106",
+          "vessel_name": "MSC SAMU",
+          "flag": "Liberia",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "status_ais": "Au mouillage (Rade)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-MOLE",
+          "cargo_subtype": "Conteneurs Industriels & Bois Contreplaqué Ogooué",
+          "destination": "Europe - Anvers / Le Havre",
+          "destination_region": "Europe",
+          "length_m": 195.0,
+          "beam_m": 28.5,
+          "dwt_tonnes": 30400,
+          "draft_arrival_m": 7.4,
+          "draft_departure_m": 10.65,
+          "wait_hours": 17.5,
+          "berth_hours": 26.0,
+          "speed_knots": 0.2,
+          "heading_deg": 12,
+          "lat": -0.612,
+          "lon": 8.772,
+          "waterplane_coeff_cwp": 0.76,
+          "waterplane_area_m2": 4223.7,
+          "tpc_tonnes_per_cm": 43.29,
+          "delta_draft_m": 3.25,
+          "gross_displacement_tonnes": 14070.2,
+          "estimated_cargo_tonnes": 13578.0,
+          "water_density_t_m3": 1.025,
+          "cargo_value_musd": 15.41,
+          "cargo_value_bn_xaf": 9.22
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            8.772,
+            -0.612
+          ]
+        }
+      },
+      {
+        "id": "22",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636025318",
+          "imo": "9969807",
+          "vessel_name": "KAI OLDENDORFF",
+          "flag": "Liberia",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "En approche (Chenal)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-NOIP",
+          "cargo_subtype": "Minerai de Manganèse 44% Mn (NOIP Owendo)",
+          "destination": "Chine - Tianjin",
+          "destination_region": "Chine",
+          "length_m": 229.0,
+          "beam_m": 32.26,
+          "dwt_tonnes": 82100,
+          "draft_arrival_m": 6.3,
+          "draft_departure_m": 13.2,
+          "wait_hours": 16.0,
+          "berth_hours": 30.5,
+          "speed_knots": 9.8,
+          "heading_deg": 108,
+          "lat": 0.285,
+          "lon": 9.349,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 6353.3,
+          "tpc_tonnes_per_cm": 64.68,
+          "delta_draft_m": 6.9,
+          "gross_displacement_tonnes": 44322.0,
+          "estimated_cargo_tonnes": 42771.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 9.14,
+          "cargo_value_bn_xaf": 5.47
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.349,
+            0.285
+          ]
+        }
+      },
+      {
+        "id": "23",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636018071",
+          "imo": "9235581",
+          "vessel_name": "MSC ADITI",
+          "flag": "Liberia",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "status_ais": "À quai - En chargement",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-MOLE",
+          "cargo_subtype": "Conteneurs & Logistique Industrielle Port-Gentil",
+          "destination": "Europe - Anvers / Le Havre",
+          "destination_region": "Europe",
+          "length_m": 175.0,
+          "beam_m": 27.4,
+          "dwt_tonnes": 24800,
+          "draft_arrival_m": 7.2,
+          "draft_departure_m": 10.35,
+          "wait_hours": 13.5,
+          "berth_hours": 20.0,
+          "speed_knots": 0.0,
+          "heading_deg": 92,
+          "lat": -0.708,
+          "lon": 8.7865,
+          "waterplane_coeff_cwp": 0.76,
+          "waterplane_area_m2": 3644.2,
+          "tpc_tonnes_per_cm": 37.35,
+          "delta_draft_m": 3.15,
+          "gross_displacement_tonnes": 11766.2,
+          "estimated_cargo_tonnes": 11354.0,
+          "water_density_t_m3": 1.025,
+          "cargo_value_musd": 12.89,
+          "cargo_value_bn_xaf": 7.72
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            8.7865,
+            -0.708
+          ]
+        }
+      },
+      {
+        "id": "24",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "376812000",
+          "imo": "9241267",
+          "vessel_name": "FSU LNG CAP LOPEZ (EX-BAYELSA)",
+          "flag": "St. Vincent & Grenadines",
+          "vessel_type": "Pétrolier (Crude Oil Tanker)",
+          "status_ais": "Au mouillage (Rade)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-CAPLOPEZ",
+          "cargo_subtype": "Unité FSU GNL & GPL Valorisation Gaz (Perenco Cap Lopez)",
+          "destination": "Europe - Bilbao / Rotterdam",
+          "destination_region": "Europe",
+          "length_m": 288.0,
+          "beam_m": 48.0,
+          "dwt_tonnes": 79500,
+          "draft_arrival_m": 7.8,
+          "draft_departure_m": 12.6,
+          "wait_hours": 16.0,
+          "berth_hours": 24.0,
+          "speed_knots": 0.2,
+          "heading_deg": 350,
+          "lat": -0.649,
+          "lon": 8.749,
+          "waterplane_coeff_cwp": 0.88,
+          "waterplane_area_m2": 12165.1,
+          "tpc_tonnes_per_cm": 124.69,
+          "delta_draft_m": 4.8,
+          "gross_displacement_tonnes": 59852.4,
+          "estimated_cargo_tonnes": 57758.0,
+          "water_density_t_m3": 1.025,
+          "cargo_value_musd": 30.75,
+          "cargo_value_bn_xaf": 18.4
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            8.749,
+            -0.649
+          ]
+        }
+      },
+      {
+        "id": "25",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636017602",
+          "imo": "9034781",
+          "vessel_name": "KPS NEZIH BEY (Karpowership)",
+          "flag": "Liberia",
+          "vessel_type": "Centrale Flottante (Powership Karpowership)",
+          "status_ais": "Amarré - Unité Énergétique Flottante",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-MOLE",
+          "cargo_subtype": "Support Électrique Flottant Karpowership",
+          "destination": "Gabon (Stationnaire)",
+          "destination_region": "Afrique",
+          "length_m": 92.0,
+          "beam_m": 18.5,
+          "dwt_tonnes": 6400,
+          "draft_arrival_m": 4.4,
+          "draft_departure_m": 5.95,
+          "wait_hours": 0.0,
+          "berth_hours": 720.0,
+          "speed_knots": 0.0,
+          "heading_deg": 64,
+          "lat": -0.692,
+          "lon": 8.804,
+          "waterplane_coeff_cwp": 0.85,
+          "waterplane_area_m2": 1446.7,
+          "tpc_tonnes_per_cm": 14.83,
+          "delta_draft_m": 1.55,
+          "gross_displacement_tonnes": 2298.4,
+          "estimated_cargo_tonnes": 2218.0,
+          "water_density_t_m3": 1.025,
+          "cargo_value_musd": 0.93,
+          "cargo_value_bn_xaf": 0.56
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            8.804,
+            -0.692
+          ]
+        }
+      },
+      {
+        "id": "26",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "538010854",
+          "imo": "9490674",
+          "vessel_name": "EAGLE",
+          "flag": "Marshall Islands",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "En approche (Chenal)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-CAPLOPEZ",
+          "cargo_subtype": "Vrac & Logistique Lourde Ogooué-Maritime",
+          "destination": "Chine - Zhoushan",
+          "destination_region": "Chine",
+          "length_m": 199.9,
+          "beam_m": 32.26,
+          "dwt_tonnes": 63400,
+          "draft_arrival_m": 6.1,
+          "draft_departure_m": 12.45,
+          "wait_hours": 16.5,
+          "berth_hours": 33.0,
+          "speed_knots": 12.1,
+          "heading_deg": 130,
+          "lat": -0.538,
+          "lon": 8.605,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 5545.9,
+          "tpc_tonnes_per_cm": 56.85,
+          "delta_draft_m": 6.35,
+          "gross_displacement_tonnes": 36097.2,
+          "estimated_cargo_tonnes": 34834.0,
+          "water_density_t_m3": 1.025,
+          "cargo_value_musd": 7.45,
+          "cargo_value_bn_xaf": 4.46
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            8.605,
+            -0.538
+          ]
+        }
+      },
+      {
+        "id": "27",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092639",
+          "imo": "9696917",
+          "vessel_name": "ANTONIE OLDENDORFF",
+          "flag": "Liberia",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "status_ais": "En approche (Chenal)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-NOIP",
+          "cargo_subtype": "Minerai de Manganèse 44% Mn & Bois Nkok",
+          "destination": "Chine - Tianjin",
+          "destination_region": "Chine",
+          "length_m": 199.9,
+          "beam_m": 32.26,
+          "dwt_tonnes": 63200,
+          "draft_arrival_m": 6.05,
+          "draft_departure_m": 12.5,
+          "wait_hours": 18.0,
+          "berth_hours": 29.0,
+          "speed_knots": 10.4,
+          "heading_deg": 100,
+          "lat": 0.281,
+          "lon": 9.394,
+          "waterplane_coeff_cwp": 0.86,
+          "waterplane_area_m2": 5545.9,
+          "tpc_tonnes_per_cm": 56.46,
+          "delta_draft_m": 6.45,
+          "gross_displacement_tonnes": 36166.5,
+          "estimated_cargo_tonnes": 34901.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 7.46,
+          "cargo_value_bn_xaf": 4.47
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.394,
+            0.281
+          ]
+        }
+      },
+      {
+        "id": "28",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636017600",
+          "imo": "9086203",
+          "vessel_name": "KPS KORAY BEY (Karpowership)",
+          "flag": "Liberia",
+          "vessel_type": "Centrale Flottante (Powership Karpowership)",
+          "status_ais": "Amarré - Injection Réseau SEEG (70 MW)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "cargo_subtype": "Production Électrique Flottante (Alénakiri / Réseau Grand Libreville)",
+          "destination": "Owendo / Alénakiri (Stationnaire SEEG)",
+          "destination_region": "Afrique",
+          "length_m": 113.6,
+          "beam_m": 21.6,
+          "dwt_tonnes": 11400,
+          "draft_arrival_m": 5.2,
+          "draft_departure_m": 6.85,
+          "wait_hours": 0.0,
+          "berth_hours": 720.0,
+          "speed_knots": 0.0,
+          "heading_deg": 145,
+          "lat": 0.2952,
+          "lon": 9.4895,
+          "waterplane_coeff_cwp": 0.85,
+          "waterplane_area_m2": 2085.7,
+          "tpc_tonnes_per_cm": 21.23,
+          "delta_draft_m": 1.65,
+          "gross_displacement_tonnes": 3479.4,
+          "estimated_cargo_tonnes": 3358.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 1.41,
+          "cargo_value_bn_xaf": 0.84
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.4895,
+            0.2952
+          ]
+        }
+      },
+      {
+        "id": "29",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636017748",
+          "imo": "9122928",
+          "vessel_name": "KPS DENIZ SULTAN (Karpowership)",
+          "flag": "Liberia",
+          "vessel_type": "Centrale Flottante (Powership Karpowership)",
+          "status_ais": "Amarré - Gas-to-Power SEEG (150 MW)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "cargo_subtype": "Centrale Flottante GNL/Dual-Fuel — Alimentation Électrique Libreville",
+          "destination": "Owendo / Alénakiri (Stationnaire SEEG)",
+          "destination_region": "Afrique",
+          "length_m": 178.0,
+          "beam_m": 32.2,
+          "dwt_tonnes": 32500,
+          "draft_arrival_m": 6.1,
+          "draft_departure_m": 8.4,
+          "wait_hours": 0.0,
+          "berth_hours": 720.0,
+          "speed_knots": 0.0,
+          "heading_deg": 138,
+          "lat": 0.2985,
+          "lon": 9.484,
+          "waterplane_coeff_cwp": 0.85,
+          "waterplane_area_m2": 4871.9,
+          "tpc_tonnes_per_cm": 49.6,
+          "delta_draft_m": 2.3,
+          "gross_displacement_tonnes": 11329.1,
+          "estimated_cargo_tonnes": 10933.0,
+          "water_density_t_m3": 1.018,
+          "cargo_value_musd": 4.59,
+          "cargo_value_bn_xaf": 2.75
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            9.484,
+            0.2985
+          ]
+        }
+      }
+    ]
+  },
+  "corridors_geojson": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "id": "0",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "355529000",
+          "vessel_name": "JACOB H",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "destination": "Chine - Tianjin",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 33172.0,
+          "cargo_value_bn_xaf": 4.24
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.31,
+              0.305
+            ],
+            [
+              9.415,
+              0.268
+            ],
+            [
+              9.478,
+              0.273
+            ],
+            [
+              9.5118,
+              0.2812
+            ]
+          ]
+        }
+      },
+      {
+        "id": "1",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092156",
+          "vessel_name": "PAUL OLDENDORFF",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-NOIP",
+          "destination": "Chine - Qingdao",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 41841.0,
+          "cargo_value_bn_xaf": 5.35
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.305,
+              0.298
+            ],
+            [
+              9.42,
+              0.262
+            ],
+            [
+              9.485,
+              0.268
+            ],
+            [
+              9.5245,
+              0.2718
+            ]
+          ]
+        }
+      },
+      {
+        "id": "2",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092761",
+          "vessel_name": "WILLIAM OLDENDORFF",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-RADE",
+          "destination": "Chine - Qinzhou",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 91510.0,
+          "cargo_value_bn_xaf": 11.71
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.26,
+              0.285
+            ],
+            [
+              9.355,
+              0.265
+            ],
+            [
+              9.439,
+              0.261
+            ]
+          ]
+        }
+      },
+      {
+        "id": "3",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636022865",
+          "vessel_name": "MSC LARA III",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-OCT",
+          "destination": "Europe - Le Havre / Anvers",
+          "destination_region": "Europe",
+          "estimated_cargo_tonnes": 15283.0,
+          "cargo_value_bn_xaf": 10.38
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.31,
+              0.312
+            ],
+            [
+              9.41,
+              0.285
+            ],
+            [
+              9.465,
+              0.288
+            ],
+            [
+              9.498,
+              0.2908
+            ]
+          ]
+        }
+      },
+      {
+        "id": "4",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092155",
+          "vessel_name": "PHILIPP OLDENDORFF",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-RADE",
+          "destination": "Chine - Tianjin",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 69003.0,
+          "cargo_value_bn_xaf": 8.83
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.28,
+              0.295
+            ],
+            [
+              9.375,
+              0.275
+            ],
+            [
+              9.451,
+              0.2725
+            ]
+          ]
+        }
+      },
+      {
+        "id": "5",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092915",
+          "vessel_name": "ALBERT OLDENDORFF",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "destination": "Inde - Visakhapatnam",
+          "destination_region": "Inde",
+          "estimated_cargo_tonnes": 34901.0,
+          "cargo_value_bn_xaf": 4.47
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.24,
+              0.315
+            ],
+            [
+              9.31,
+              0.298
+            ],
+            [
+              9.378,
+              0.289
+            ]
+          ]
+        }
+      },
+      {
+        "id": "6",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "228402900",
+          "vessel_name": "CMA CGM TROCADERO",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-OCT",
+          "destination": "Europe - Rotterdam / Anvers",
+          "destination_region": "Europe",
+          "estimated_cargo_tonnes": 14153.0,
+          "cargo_value_bn_xaf": 9.61
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.275,
+              0.278
+            ],
+            [
+              9.36,
+              0.258
+            ],
+            [
+              9.428,
+              0.252
+            ]
+          ]
+        }
+      },
+      {
+        "id": "7",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636021337",
+          "vessel_name": "MAERSK CAMBRIDGE",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-NOIP",
+          "destination": "Inde - Mundra",
+          "destination_region": "Inde",
+          "estimated_cargo_tonnes": 13414.0,
+          "cargo_value_bn_xaf": 9.11
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.32,
+              0.29
+            ],
+            [
+              9.43,
+              0.266
+            ],
+            [
+              9.528,
+              0.2695
+            ]
+          ]
+        }
+      },
+      {
+        "id": "8",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092816",
+          "vessel_name": "ROLAND OLDENDORFF",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "destination": "Europe - Dunkerque / Porsgrunn",
+          "destination_region": "Europe",
+          "estimated_cargo_tonnes": 34068.0,
+          "cargo_value_bn_xaf": 4.36
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.21,
+              0.33
+            ],
+            [
+              9.275,
+              0.318
+            ],
+            [
+              9.335,
+              0.304
+            ]
+          ]
+        }
+      },
+      {
+        "id": "9",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636020282",
+          "vessel_name": "HENRY OLDENDORFF",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "destination": "Chine - Rizhao",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 42151.0,
+          "cargo_value_bn_xaf": 5.39
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.33,
+              0.295
+            ],
+            [
+              9.44,
+              0.27
+            ],
+            [
+              9.5162,
+              0.2788
+            ]
+          ]
+        }
+      },
+      {
+        "id": "10",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "355714000",
+          "vessel_name": "MSC IMMA III",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-OCT",
+          "destination": "Afrique CEMAC/CEDEAO",
+          "destination_region": "Afrique",
+          "estimated_cargo_tonnes": 11363.0,
+          "cargo_value_bn_xaf": 7.72
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.23,
+              0.32
+            ],
+            [
+              9.3,
+              0.308
+            ],
+            [
+              9.361,
+              0.2965
+            ]
+          ]
+        }
+      },
+      {
+        "id": "11",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "538003521",
+          "vessel_name": "STELLAR EAGLE",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-RADE",
+          "destination": "Inde - Haldia",
+          "destination_region": "Inde",
+          "estimated_cargo_tonnes": 34901.0,
+          "cargo_value_bn_xaf": 4.47
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.27,
+              0.302
+            ],
+            [
+              9.355,
+              0.285
+            ],
+            [
+              9.431,
+              0.279
+            ]
+          ]
+        }
+      },
+      {
+        "id": "12",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "228397700",
+          "vessel_name": "CMA CGM MONTMARTRE",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-OCT",
+          "destination": "Chine - Shanghai / Ningbo",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 15182.0,
+          "cargo_value_bn_xaf": 10.31
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.315,
+              0.31
+            ],
+            [
+              9.415,
+              0.288
+            ],
+            [
+              9.4945,
+              0.2935
+            ]
+          ]
+        }
+      },
+      {
+        "id": "13",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636022830",
+          "vessel_name": "JENS OLDENDORFF",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-NOIP",
+          "destination": "Chine - Tianjin",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 41531.0,
+          "cargo_value_bn_xaf": 5.31
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.295,
+              0.27
+            ],
+            [
+              9.38,
+              0.255
+            ],
+            [
+              9.456,
+              0.2485
+            ]
+          ]
+        }
+      },
+      {
+        "id": "14",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "219126000",
+          "vessel_name": "RHINE MAERSK",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-OCT",
+          "destination": "Europe - Anvers / Rotterdam",
+          "destination_region": "Europe",
+          "estimated_cargo_tonnes": 16940.0,
+          "cargo_value_bn_xaf": 11.51
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.425,
+              0.262
+            ],
+            [
+              9.455,
+              0.27
+            ],
+            [
+              9.479,
+              0.276
+            ]
+          ]
+        }
+      },
+      {
+        "id": "15",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "538012387",
+          "vessel_name": "MT DIM",
+          "vessel_type": "Pétrolier (Crude Oil Tanker)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-CAPLOPEZ",
+          "destination": "Chine - Ningbo / Zhoushan",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 96735.0,
+          "cargo_value_bn_xaf": 30.83
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              8.54,
+              -0.56
+            ],
+            [
+              8.63,
+              -0.595
+            ],
+            [
+              8.7195,
+              -0.6285
+            ]
+          ]
+        }
+      },
+      {
+        "id": "16",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636022972",
+          "vessel_name": "AFRAMAX RIO",
+          "vessel_type": "Pétrolier (Crude Oil Tanker)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-CAPLOPEZ",
+          "destination": "Europe - Rotterdam / Lavéra",
+          "destination_region": "Europe",
+          "estimated_cargo_tonnes": 69389.0,
+          "cargo_value_bn_xaf": 22.12
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              8.555,
+              -0.58
+            ],
+            [
+              8.645,
+              -0.612
+            ],
+            [
+              8.724,
+              -0.6375
+            ]
+          ]
+        }
+      },
+      {
+        "id": "17",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "626004011",
+          "vessel_name": "FSO MAYUMBA",
+          "vessel_type": "Pétrolier (Crude Oil Tanker)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-CAPLOPEZ",
+          "destination": "Inde - Jamnagar / Kochi",
+          "destination_region": "Inde",
+          "estimated_cargo_tonnes": 96338.0,
+          "cargo_value_bn_xaf": 30.7
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              8.58,
+              -0.52
+            ],
+            [
+              8.675,
+              -0.565
+            ],
+            [
+              8.758,
+              -0.598
+            ]
+          ]
+        }
+      },
+      {
+        "id": "18",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636020763",
+          "vessel_name": "STAR ELIZABETH",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "destination": "Chine - Qingdao",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 42151.0,
+          "cargo_value_bn_xaf": 5.39
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.25,
+              0.295
+            ],
+            [
+              9.32,
+              0.28
+            ],
+            [
+              9.382,
+              0.268
+            ]
+          ]
+        }
+      },
+      {
+        "id": "19",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "253516000",
+          "vessel_name": "BOURBON LIBERTY 252",
+          "vessel_type": "Ravitailleur Offshore (PSV/AHTS)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-MOLE",
+          "destination": "Afrique CEMAC/CEDEAO",
+          "destination_region": "Afrique",
+          "estimated_cargo_tonnes": 2571.0,
+          "cargo_value_bn_xaf": 0.65
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              8.745,
+              -0.665
+            ],
+            [
+              8.772,
+              -0.692
+            ],
+            [
+              8.7935,
+              -0.7125
+            ]
+          ]
+        }
+      },
+      {
+        "id": "20",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "228441600",
+          "vessel_name": "BOURBON EXPLORER 513",
+          "vessel_type": "Ravitailleur Offshore (PSV/AHTS)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-MOLE",
+          "destination": "Afrique CEMAC/CEDEAO",
+          "destination_region": "Afrique",
+          "estimated_cargo_tonnes": 2099.0,
+          "cargo_value_bn_xaf": 0.53
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              8.75,
+              -0.675
+            ],
+            [
+              8.778,
+              -0.7
+            ],
+            [
+              8.798,
+              -0.7185
+            ]
+          ]
+        }
+      },
+      {
+        "id": "21",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636020700",
+          "vessel_name": "MSC SAMU",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-MOLE",
+          "destination": "Europe - Anvers / Le Havre",
+          "destination_region": "Europe",
+          "estimated_cargo_tonnes": 13578.0,
+          "cargo_value_bn_xaf": 9.22
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              8.605,
+              -0.54
+            ],
+            [
+              8.695,
+              -0.58
+            ],
+            [
+              8.772,
+              -0.612
+            ]
+          ]
+        }
+      },
+      {
+        "id": "22",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636025318",
+          "vessel_name": "KAI OLDENDORFF",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-NOIP",
+          "destination": "Chine - Tianjin",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 42771.0,
+          "cargo_value_bn_xaf": 5.47
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.22,
+              0.305
+            ],
+            [
+              9.285,
+              0.295
+            ],
+            [
+              9.349,
+              0.285
+            ]
+          ]
+        }
+      },
+      {
+        "id": "23",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636018071",
+          "vessel_name": "MSC ADITI",
+          "vessel_type": "Porte-conteneurs (Container Ship)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-MOLE",
+          "destination": "Europe - Anvers / Le Havre",
+          "destination_region": "Europe",
+          "estimated_cargo_tonnes": 11354.0,
+          "cargo_value_bn_xaf": 7.72
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              8.69,
+              -0.63
+            ],
+            [
+              8.745,
+              -0.675
+            ],
+            [
+              8.7865,
+              -0.708
+            ]
+          ]
+        }
+      },
+      {
+        "id": "24",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "376812000",
+          "vessel_name": "FSU LNG CAP LOPEZ (EX-BAYELSA)",
+          "vessel_type": "Pétrolier (Crude Oil Tanker)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-CAPLOPEZ",
+          "destination": "Europe - Bilbao / Rotterdam",
+          "destination_region": "Europe",
+          "estimated_cargo_tonnes": 57758.0,
+          "cargo_value_bn_xaf": 18.4
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              8.59,
+              -0.595
+            ],
+            [
+              8.675,
+              -0.625
+            ],
+            [
+              8.749,
+              -0.649
+            ]
+          ]
+        }
+      },
+      {
+        "id": "25",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636017602",
+          "vessel_name": "KPS NEZIH BEY (Karpowership)",
+          "vessel_type": "Centrale Flottante (Powership Karpowership)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-MOLE",
+          "destination": "Gabon (Stationnaire)",
+          "destination_region": "Afrique",
+          "estimated_cargo_tonnes": 2218.0,
+          "cargo_value_bn_xaf": 0.56
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              8.755,
+              -0.65
+            ],
+            [
+              8.78,
+              -0.672
+            ],
+            [
+              8.804,
+              -0.692
+            ]
+          ]
+        }
+      },
+      {
+        "id": "26",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "538010854",
+          "vessel_name": "EAGLE",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Port-Gentil",
+          "terminal_id": "POG-CAPLOPEZ",
+          "destination": "Chine - Zhoushan",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 34834.0,
+          "cargo_value_bn_xaf": 4.46
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              8.45,
+              -0.46
+            ],
+            [
+              8.53,
+              -0.5
+            ],
+            [
+              8.605,
+              -0.538
+            ]
+          ]
+        }
+      },
+      {
+        "id": "27",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636092639",
+          "vessel_name": "ANTONIE OLDENDORFF",
+          "vessel_type": "Minéralier (Bulk Carrier)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-NOIP",
+          "destination": "Chine - Tianjin",
+          "destination_region": "Chine",
+          "estimated_cargo_tonnes": 34901.0,
+          "cargo_value_bn_xaf": 4.47
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.255,
+              0.305
+            ],
+            [
+              9.325,
+              0.292
+            ],
+            [
+              9.394,
+              0.281
+            ]
+          ]
+        }
+      },
+      {
+        "id": "28",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636017600",
+          "vessel_name": "KPS KORAY BEY (Karpowership)",
+          "vessel_type": "Centrale Flottante (Powership Karpowership)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "destination": "Owendo / Alénakiri (Stationnaire SEEG)",
+          "destination_region": "Afrique",
+          "estimated_cargo_tonnes": 3358.0,
+          "cargo_value_bn_xaf": 0.84
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.44,
+              0.275
+            ],
+            [
+              9.468,
+              0.286
+            ],
+            [
+              9.4895,
+              0.2952
+            ]
+          ]
+        }
+      },
+      {
+        "id": "29",
+        "type": "Feature",
+        "properties": {
+          "mmsi": "636017748",
+          "vessel_name": "KPS DENIZ SULTAN (Karpowership)",
+          "vessel_type": "Centrale Flottante (Powership Karpowership)",
+          "hub": "Owendo",
+          "terminal_id": "OWD-PMO",
+          "destination": "Owendo / Alénakiri (Stationnaire SEEG)",
+          "destination_region": "Afrique",
+          "estimated_cargo_tonnes": 10933.0,
+          "cargo_value_bn_xaf": 2.75
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              9.43,
+              0.278
+            ],
+            [
+              9.46,
+              0.289
+            ],
+            [
+              9.484,
+              0.2985
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}
