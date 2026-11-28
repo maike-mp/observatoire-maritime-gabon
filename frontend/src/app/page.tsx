@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import fallbackData from "../data/maritime_dashboard_payload.json";
 import type { VesselRecord, TerminalRecord } from "../components/MaritimeRadarMap";
+import ObservatoryShowcasePortal from "../components/ObservatoryShowcasePortal";
 
 const MaritimeRadarMap = dynamic(() => import("../components/MaritimeRadarMap"), {
   ssr: false,
@@ -21,6 +22,7 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8002/api/v1";
 
 type PageKey =
+  | "portal_vitrine"
   | "radar"
   | "terminals_registry"
   | "commodities"
@@ -155,6 +157,10 @@ export default function MaritimeObservatoryPage() {
         host === "127.0.0.1" ||
         params.get("studio") === "1";
       setIsLocalEnv(localDetected);
+
+      if (params.get("page") === "portail" || params.get("view") === "portail") {
+        setActivePage("portal_vitrine");
+      }
 
       const savedBlack = window.localStorage.getItem("gabon_obs_black_mode");
       if (savedBlack === "1") {
@@ -592,6 +598,12 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
     activeClass: string;
   }[] = [
     {
+      key: "portal_vitrine",
+      label: "Portail (Tous les Travaux)",
+      subtitle: "Climat, Maritime & 9 Provinces",
+      activeClass: "bg-slate-100 text-slate-950 border-white",
+    },
+    {
       key: "radar",
       label: "Carte Radar AIS",
       subtitle: "Cartographie & Fiche Navire",
@@ -736,7 +748,7 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
           {/* Barre de Navigation Multi-Pages moderne et lisible (sans icônes sur les boutons) */}
           <nav
             className={`grid grid-cols-2 sm:grid-cols-3 ${
-              showLinkedinTab ? "lg:grid-cols-6" : "lg:grid-cols-5"
+              showLinkedinTab ? "lg:grid-cols-7" : "lg:grid-cols-6"
             } gap-2 pt-1`}
           >
             {PAGES_NAV.map((item) => {
@@ -850,6 +862,18 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
             </div>
           </div>
         </section>
+
+        {/* =====================================================================
+            PAGE 0 : PORTAIL VITRINE DE L'OBSERVATOIRE (TOUS LES TRAVAUX)
+           ===================================================================== */}
+        {activePage === "portal_vitrine" && (
+          <ObservatoryShowcasePortal
+            onOpenMaritimeModule={(target) => setActivePage((target as PageKey) || "radar")}
+            blackMode={blackMode}
+            kpisRealtime={dashboard.kpis_realtime}
+            liveSimulation={liveSimulation}
+          />
+        )}
 
         {/* =====================================================================
             PAGE 1 : CARTE RADAR AIS GABON & FICHE TECHNIQUE HYDROSTATIQUE
