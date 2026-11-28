@@ -138,6 +138,7 @@ export default function MaritimeObservatoryPage() {
   const [previewPublicMode, setPreviewPublicMode] = useState<boolean>(false);
   const [selectedPostIndex, setSelectedPostIndex] = useState<number>(0);
   const [copiedPost, setCopiedPost] = useState<boolean>(false);
+  const [copiedComment, setCopiedComment] = useState<boolean>(false);
 
   // Contrôle du Flux Continu API
   const [livePollingEnabled, setLivePollingEnabled] = useState<boolean>(true);
@@ -442,48 +443,49 @@ export default function MaritimeObservatoryPage() {
         id: "post-grand-public-vulgarisation",
         targetAudience: "Grand Public, Citoyens Gabonais, Étudiants, Médias & Entrepreneurs",
         title:
-          "Publication Grand Public (Vulgarisation) — Comprendre simplement comment les bateaux qui quittent Owendo et Port-Gentil font vivre l'économie du Gabon",
-        content: `Quand on regarde la mer depuis la côte à Libreville, Owendo ou Port-Gentil, on voit souvent de grands bateaux arrêtés au loin ou en train de charger au port. Mais que transportent-ils exactement, où vont-ils, et surtout, qu'est-ce que cela rapporte concrètement au Gabon ?
+          "Publication #1 (Grand Public / Vulgarisation) — Comprendre comment les navires qui quittent Owendo et Port-Gentil font vivre l'économie du Gabon",
+        content: `Quand on observe le littoral depuis Libreville, Owendo ou Port-Gentil, de grands navires sont régulièrement visibles au mouillage ou à quai. Mais que transportent-ils exactement, vers quels pays partent-ils, et que rapportent-ils concrètement à l'économie du Gabon ?
 
-C'est pour répondre simplement à ces questions que j'ai créé le deuxième outil de l'Observatoire Numérique du Gabon : une carte interactive ouverte à tous qui permet de suivre en direct la vie de nos ports.
+Pour répondre de manière claire et accessible à ces questions, l'Observatoire Numérique du Gabon met en ligne son deuxième outil public : une carte interactive permettant de suivre en direct l'activité de nos ports et de nos matières premières.
 
-Voici très simplement à quoi sert cet outil au quotidien :
+Voici ce que cet outil permet de comprendre simplement :
 
-1. Voir en direct les bateaux présents dans nos eaux :
-Sur la carte du Gabon, on peut observer les ${kpis.active_vessels_count} grands navires actuellement présents autour d'Owendo et de Port-Gentil. On y retrouve les bateaux qui viennent chercher le manganèse extrait à Moanda, ceux qui chargent le pétrole au Cap Lopez, ceux qui emportent le bois transformé dans les usines de Nkok, mais aussi les deux bateaux-centrales électriques (Karpowership) installés au large d'Owendo qui produisent une partie de l'électricité de Libreville.
+1. Visualiser les navires présents dans nos eaux :
+La carte interactive recense les ${kpis.active_vessels_count} grandes unités opérant autour d'Owendo et de Port-Gentil. On y retrouve les vraquiers qui chargent le manganèse extrait à Moanda (tels que les navires Jacob H ou Paul Oldendorff), les pétroliers et unités de stockage au Cap Lopez (Aframax Rio, MT Dim, FSO Mayumba, FSU LNG Cap Lopez), les porte-conteneurs qui exportent le bois transformé de la zone de Nkok (MSC Lara III, CMA CGM Trocadero, Maersk Cambridge), ainsi que les centrales électriques flottantes Karpowership (Koray Bey et Deniz Sultan) amarrées à Owendo pour alimenter le réseau électrique de Libreville.
 
-2. Savoir quelle quantité de richesse quitte le pays :
-Avant même que les chiffres officiels ne sortent plusieurs mois plus tard, l'outil regarde de combien de mètres un bateau s'enfonce dans l'eau entre son arrivée à vide et son départ : plus il est lourd, plus il s'enfonce. Cela permet d'estimer immédiatement combien de milliers de tonnes de manganèse, de pétrole ou de bois ont été chargées et vers quels pays (Chine, Europe, Inde, Afrique) nos ressources sont envoyées.
+2. Mesurer les quantités de matières premières qui quittent le pays :
+Sans attendre la publication des bilans annuels plusieurs mois plus tard, la plateforme calcule de combien de mètres chaque navire s'enfonce dans l'eau entre son arrivée à vide et son départ : plus la cargaison est lourde, plus le navire s'enfonce. Ce calcul physique permet d'estimer immédiatement les milliers de tonnes de manganèse, de pétrole ou de bois chargées (${kpis.total_hydrostatic_cargo_tonnes.toLocaleString("fr-FR")} tonnes actives suivies) et de visualiser les pays acheteurs (Chine, Europe, Inde, Afrique).
 
-3. Comprendre la différence entre l'argent des ventes et l'argent qui rentre dans les caisses de l'État :
-On entend souvent parler de milliers de milliards de francs CFA sans savoir à qui va cet argent. L'outil permet à chacun de visualiser la différence :
-- D'un côté, la valeur totale de tout ce que les entreprises vendent à l'étranger par bateau représente environ ${liveSimulation.simTotalAnnual} milliards de FCFA par an. Cet argent sert d'abord aux entreprises à payer les salaires, les machines, le train et le fonctionnement des mines et des puits.
-- De l'autre côté, sur ces ventes, l'État gabonais récupère environ ${liveSimulation.customsRoyalties} milliards de FCFA par an sous forme d'impôts et de taxes. C'est cet argent public qui sert ensuite à financer le budget du pays (routes, écoles, hôpitaux, services publics).
+3. Distinguer le chiffre d'affaires des entreprises et l'argent qui rentre dans les caisses de l'État :
+Il est fréquent d'entendre parler de milliers de milliards de francs CFA sans savoir à qui reviennent ces sommes. La plateforme sépare clairement deux réalités :
+- D'un côté, la valeur totale des marchandises vendues à l'étranger par les entreprises installées au Gabon représente environ ${liveSimulation.simTotalAnnual} milliards de FCFA par an (soit ${liveSimulation.fobShareOfGdpPct} % du PIB du pays). Cet argent sert principalement aux entreprises à couvrir leurs coûts d'exploitation, les salaires, le transport ferroviaire et les investissements industriels.
+- De l'autre côté, sur ces ventes, l'État gabonais perçoit environ ${liveSimulation.customsRoyalties} milliards de FCFA par an sous forme d'impôts, de taxes douanières et de redevances (soit ${liveSimulation.fiscalShareOfGdpPct} % du PIB). C'est cette part publique qui alimente le budget de l'État pour financer les infrastructures, la santé, l'éducation et les services publics.
 
-4. Tester soi-même ce qui se passe quand les prix montent ou baissent dans le monde :
-Grâce à des curseurs très simples, n'importe quel citoyen, étudiant ou entrepreneur peut déplacer le prix mondial du pétrole, du manganèse ou du bois et voir immédiatement si le Gabon gagne ou perd des recettes pour son budget, ou combien de temps les bateaux attendent avant de pouvoir entrer au port.
+4. Simuler soi-même l'impact d'une hausse ou d'une baisse des prix mondiaux :
+Grâce à des curseurs interactifs accessibles sur téléphone comme sur ordinateur, chaque citoyen, étudiant ou entrepreneur peut faire varier le prix mondial du pétrole, du manganèse ou du bois et observer instantanément l'effet sur les recettes du pays et sur le temps d'attente des bateaux au port.
 
-Mon objectif avec cet observatoire est de rendre les chiffres économiques du Gabon visuels, transparents et accessibles à tous, même sans être économiste ou informaticien.
+La vocation de l'Observatoire Numérique du Gabon est de rendre les données économiques nationales visuelles, transparentes et compréhensibles par tous.
 
-Le lien vers la carte interactive est disponible en commentaire pour ceux qui souhaitent l'explorer.
+Le lien d'accès gratuit à la plateforme interactive est disponible dans le premier commentaire ci-dessous.
 
 #Gabon #Libreville #Owendo #PortGentil #Economie #Transparence #Education #Numerique #Afrique #CEMAC`,
+        firstComment: `Accès direct à la plateforme interactive (compatible téléphone et ordinateur) : https://observatoire-maritime-gabon.vercel.app/\n\nCode source et documentation méthodologique en libre accès (Open Source) : https://github.com/maike-mp/observatoire-maritime-gabon`,
       },
       {
         id: "post-global-observatoire",
         targetAudience: "Décideurs Publics, COMILOG / Eramet, OPRAG, Perenco, Arise IIP, Banques CEMAC",
         title:
-          "Publication Institutionnelle — Synthèse Globale : Trafic Maritime AIS, Matières Premières et Modélisation Hybride",
-        content: `Dans une économie ouverte comme celle du Gabon, plus de 85 % des échanges extérieurs transitent par deux façades maritimes stratégiques : le complexe portuaire d'Owendo dans l'Estuaire du Komo (minerai de manganèse de Moanda, bois transformé de la ZES de Nkok, conteneurs et centrales électriques flottantes à Alénakiri) et le pôle de Port-Gentil / Cap Lopez (pétrole brut Rabi Light, condensats et logistique offshore).
+          "Publication #2 (Institutionnelle) — Synthèse Globale : Trafic Maritime AIS, Matières Premières et Modélisation Hybride",
+        content: `Dans une économie ouverte comme celle du Gabon, plus de 85 % des échanges extérieurs transitent par deux façades maritimes stratégiques : le complexe portuaire d'Owendo dans l'Estuaire du Komo (minerai de manganèse de Moanda, bois transformé de la ZES de Nkok, conteneurs et centrales électriques flottantes à Alénakiri) et le pôle de Port-Gentil / Cap Lopez (pétrole brut Rabi Light, condensats, projet GNL et logistique offshore).
 
-Pourtant, les statistiques commerciales et douanières sont généralement consolidées avec plusieurs mois de décalage, alors que les navires émettent en continu leur position, leur vitesse et leur tirant d'eau via les signaux AIS.
+Alors que les statistiques commerciales et douanières sont habituellement consolidées avec plusieurs mois de décalage, les navires émettent en continu leur position, leur vitesse et leur tirant d'eau via les signaux AIS.
 
-Pour répondre à cette problématique, j'ai développé le deuxième volet de l'Observatoire Numérique du Gabon : une plateforme d'analyse géospatiale et économétrique qui croise l'activité portuaire avec les cours mondiaux des matières premières gabonaises (Manganèse 44 % Mn, Pétrole Brent et Rabi Light, Bois Okoumé scié et placage).
+L'Observatoire Numérique du Gabon déploie aujourd'hui son deuxième module d'analyse géospatiale et économétrique, qui croise l'activité portuaire avec les cours mondiaux des matières premières gabonaises (Manganèse 44 % Mn, Pétrole Brent et Rabi Light, Bois Okoumé scié et placage).
 
-L'outil repose sur quatre briques mathématiques et techniques :
+L'architecture de la plateforme repose sur quatre piliers :
 
 1. Jaugeage hydrostatique par tirant d'eau (Draft Survey AIS) :
-Pour chaque navire suivi (${kpis.active_vessels_count} unités actives incluant les minéraliers, pétroliers, porte-conteneurs, ravitailleurs offshore et les centrales flottantes Karpowership raccordées au réseau SEEG), le tonnage embarqué est estimé à partir de l'enfoncement du navire entre son arrivée sur lest et son départ chargé, multiplié par son coefficient TPC (Tonnes Par Centimètre d'enfoncement). Le modèle intègre un Filtre de Kalman qui corrige la différence de densité entre l'eau saumâtre de l'Estuaire du Komo à Owendo (${hybridOnline.kalman_hydrostatic_calibration.estimated_komo_density_t_m3} t/m3) et l'eau océanique au Cap Lopez (1,025 t/m3), pour un volume actif jaugé de ${kpis.total_hydrostatic_cargo_tonnes.toLocaleString("fr-FR")} tonnes.
+Pour chacune des ${kpis.active_vessels_count} unités répertoriées par leurs numéros IMO et MMSI officiels (vraquiers Oldendorff et Jacob H, pétroliers Aframax Rio et MT Dim, unités FSO Mayumba et FSU LNG Cap Lopez, porte-conteneurs MSC Lara III et CMA CGM Trocadero, ravitailleurs Bourbon et centrales flottantes Karpowership Koray Bey et Deniz Sultan), le tonnage embarqué est estimé à partir de l'enfoncement du navire entre l'arrivée sur lest et le départ chargé, multiplié par son coefficient TPC (Tonnes Par Centimètre d'enfoncement). Un Filtre de Kalman corrige en continu l'écart de densité entre l'eau saumâtre de l'Estuaire du Komo à Owendo (${hybridOnline.kalman_hydrostatic_calibration.estimated_komo_density_t_m3} t/m3) et l'eau océanique au Cap Lopez (1,025 t/m3), pour un volume actif jaugé de ${kpis.total_hydrostatic_cargo_tonnes.toLocaleString("fr-FR")} tonnes.
 
 2. Modélisation de la congestion en rade par file d'attente d'Erlang-C :
 Calcul d'un Indice de Fluidité et de Performance Portuaire (IFPP) sur les six terminaux (Port Minéralier COMILOG, Nouveau Port International d'Owendo Arise, Owendo Container Terminal, Rade du Komo, Terminal du Cap Lopez et Port Môle de Port-Gentil) permettant de quantifier l'impact d'une réduction du temps d'attente en rade (-${waitReductionHours} heures simulées) sur la cadence annuelle d'exportation.
@@ -492,75 +494,77 @@ Calcul d'un Indice de Fluidité et de Performance Portuaire (IFPP) sur les six t
 Sur la base d'un référentiel historique consolidé (2020-2025, données DGEPF, BEAC et Lois de Finances), le simulateur distingue la valeur marchande brute des exportations FOB (${liveSimulation.simTotalAnnual} milliards FCFA par an dans le scénario simulé, soit ${liveSimulation.fobShareOfGdpPct} % du PIB nominal de 12 650 milliards FCFA) et les recettes fiscales, douanières et pétrolières nettes qui reviennent effectivement au budget de l'État gabonais (${liveSimulation.customsRoyalties} milliards FCFA par an, soit ${liveSimulation.fiscalShareOfGdpPct} % du PIB).
 
 4. Architecture Data Science hybride (Batch OLS et Online Learning RLS) :
-Pour éviter le piège du sur-apprentissage sur le bruit de marché à court terme, les élasticités macro-économiques de long terme sont estimées par Moindres Carrés Ordinaires matriciels (OLS, R² = ${dashboard.econometric_model.r_squared}) sur séries mensuelles consolidées, tandis qu'un algorithme d'apprentissage incrémental en ligne (Moindres Carrés Récursifs avec facteur d'oubli lambda = ${hybridOnline.forgetting_factor_lambda}) adapte en continu la prédiction du temps d'attente en rade (${hybridOnline.latest_prediction.predicted_wait_h} heures) en fonction de l'occupation des quais et de la houle marine en direct.
+Afin d'éviter le sur-apprentissage sur le bruit de marché à court terme, les élasticités macro-économiques de long terme sont estimées par Moindres Carrés Ordinaires matriciels (OLS, R² = ${dashboard.econometric_model.r_squared}) sur séries mensuelles consolidées, tandis qu'un algorithme d'apprentissage incrémental en ligne (Moindres Carrés Récursifs avec facteur d'oubli lambda = ${hybridOnline.forgetting_factor_lambda}) adapte en continu la prédiction du temps d'attente en rade (${hybridOnline.latest_prediction.predicted_wait_h} heures) en fonction de l'occupation des quais et de la houle marine en direct.
 
-Le code source complet (Python, GeoPandas, Shapely, NumPy, API Django REST Framework et interface Next.js / TypeScript / Leaflet) est ouvert et consultable en ligne.
-
-Je reste à l'écoute des directions techniques, opérateurs portuaires, miniers, énergétiques et institutions financières au Gabon et en zone CEMAC pour échanger sur ces travaux.
+Le lien vers l'application web et le dépôt Open Source figurent dans le premier commentaire.
 
 #Gabon #DataScience #MIASHS #Econometrie #SIG #Geomatique #Owendo #PortGentil #Manganese #Petrole #ZESNkok #CEMAC #Python #Django`,
+        firstComment: `Plateforme interactive en ligne (Observatoire Numérique du Gabon - Mission II) : https://observatoire-maritime-gabon.vercel.app/\n\nCode source Open Source (Python GeoPandas, Django REST Framework, Next.js, Modèles Hydrostatique, Erlang-C, OLS & RLS/Kalman) : https://github.com/maike-mp/observatoire-maritime-gabon`,
       },
       {
         id: "post-manganese-owendo",
         targetAudience: "COMILOG / Eramet, Arise P&L (NOIP), OPRAG, SETRAG",
         title:
-          "Publication Mine & Logistique — Manganèse de Moanda et Bois de Nkok au Port d'Owendo",
-        content: `La compétitivité du minerai de manganèse gabonais (Moanda) et du bois transformé de la Zone Économique Spéciale de Nkok se joue en grande partie sur la fluidité logistique entre le chemin de fer Transgabonais et les quais du complexe portuaire d'Owendo (Port Minéralier PMO, Nouveau Port International NOIP et terminal à conteneurs OCT).
+          "Publication #3 (Mine & Logistique) — Manganèse de Moanda et Bois de Nkok au Complexe Portuaire d'Owendo",
+        content: `La compétitivité du minerai de manganèse gabonais (Moanda) et du bois transformé de la Zone Économique Spéciale de Nkok repose directement sur la synchronisation logistique entre le chemin de fer Transgabonais et les quais du complexe portuaire d'Owendo (Port Minéralier PMO, Nouveau Port International NOIP et terminal à conteneurs OCT).
 
-Dans le cadre de mes travaux en Mathématiques et Informatique Appliquées (Master 2 MIASHS), j'ai conçu un module de suivi cartographique et de modélisation portuaire dédié à l'Estuaire du Komo et au Cap Lopez.
+Le deuxième module de l'Observatoire Numérique du Gabon propose une modélisation cartographique et physique dédiée à l'Estuaire du Komo.
 
-Trois résultats techniques ressortent de cette modélisation :
+Trois enseignements opérationnels se dégagent de cet outil :
 
-Premièrement, la physique navale appliquée aux données AIS permet d'estimer de manière autonome le tonnage chargé sur chaque vraquier. Sur un minéralier de type Kamsarmax (229 mètres de long pour 32,26 mètres de large), une variation de tirant d'eau de 6,40 mètres à l'arrivée à 13,15 mètres au départ (+6,75 mètres d'enfoncement) correspond, après prise en compte de la densité saumâtre de l'Estuaire du Komo (${hybridOnline.kalman_hydrostatic_calibration.estimated_komo_density_t_m3} t/m3) et déduction des eaux de ballast, à une cargaison nette d'environ 41 800 tonnes de minerai.
+Premièrement, l'application des équations d'hydrostatique navale aux signaux AIS permet d'évaluer de manière autonome le tonnage chargé sur chaque vraquier ou porte-conteneurs. Sur un minéralier de classe Kamsarmax comme le Paul Oldendorff (IMO 9540871, 229 mètres de long pour 32,26 mètres de large), une variation de tirant d'eau de 6,40 mètres à l'arrivée sur lest à 13,15 mètres au départ chargé (+6,75 mètres d'enfoncement) correspond, après prise en compte de la densité saumâtre de l'Estuaire du Komo (${hybridOnline.kalman_hydrostatic_calibration.estimated_komo_density_t_m3} t/m3) et déduction des eaux de ballast, à une cargaison nette d'environ 41 800 tonnes de minerai.
 
-Deuxièmement, l'application d'un modèle stochastique de file d'attente M/M/c (Erlang-C) couplé à un estimateur par Moindres Carrés Récursifs en ligne (Online RLS) montre comment la réduction du temps d'attente en rade améliore directement l'Indice de Fluidité et de Performance Portuaire (IFPP) et réduit les coûts d'immobilisation des navires.
+Deuxièmement, le couplage d'un modèle stochastique de file d'attente M/M/c (Erlang-C) avec un estimateur par Moindres Carrés Récursifs en ligne (Online RLS) quantifie comment la réduction du temps d'attente en rade améliore l'Indice de Fluidité et de Performance Portuaire (IFPP) et réduit les coûts d'immobilisation des navires.
 
-Troisièmement, le croisement de ces flux physiques avec les séries de prix (Manganèse 44 % Mn simulé à ${liveSimulation.simMnPrice} USD/t, Bois Okoumé scié et placage à ${liveSimulation.simWoodPrice} EUR/m3) sur la période 2020-2025 permet de simuler en temps réel la contribution de la filière manganèse (${liveSimulation.simMn} milliards FCFA) et de la filière bois (${liveSimulation.simWood} milliards FCFA) à la valeur totale exportée.
+Troisièmement, le croisement de ces flux physiques avec les séries de prix sur 72 mois (Manganèse 44 % Mn simulé à ${liveSimulation.simMnPrice} USD/t, Bois Okoumé scié et placage à ${liveSimulation.simWoodPrice} EUR/m3) permet de mesurer en temps réel la contribution de la filière manganèse (${liveSimulation.simMn} milliards FCFA) et de la filière bois (${liveSimulation.simWood} milliards FCFA) à la valeur totale exportée.
 
-L'ensemble de la plateforme et son code source sont accessibles en Open Source pour les ingénieurs, analystes et décideurs du secteur.
+Les liens vers le tableau de bord interactif et le code source ouvert sont disponibles dans le premier commentaire.
 
 #Gabon #Owendo #Manganese #COMILOG #Eramet #OPRAG #AriseIIP #ZESNkok #SupplyChain #DataScience #MIASHS #Modelisation`,
+        firstComment: `Accès direct au tableau de bord maritime (zoom Owendo / Estuaire du Komo) : https://observatoire-maritime-gabon.vercel.app/\n\nCode source et modèles mathématiques (Open Source) : https://github.com/maike-mp/observatoire-maritime-gabon`,
       },
       {
         id: "post-oil-cap-lopez",
         targetAudience: "Perenco, Assala Energy, Gabon Oil Company, Ministère du Pétrole",
         title:
-          "Publication Hydrocarbures & Énergie — Terminal du Cap Lopez et Centrales Flottantes à Owendo",
-        content: `Le Terminal du Cap Lopez et la Baie de Port-Gentil (Ogooué-Maritime) constituent le coeur énergétique du Gabon pour l'exportation du brut Rabi Light et le développement de la filière gazière, en complément des infrastructures électriques flottantes déployées dans l'Estuaire du Komo.
+          "Publication #4 (Hydrocarbures & Énergie) — Terminal du Cap Lopez et Centrales Flottantes à Owendo",
+        content: `Le Terminal du Cap Lopez et la Baie de Port-Gentil (Ogooué-Maritime) constituent le centre névralgique du Gabon pour l'exportation du brut Rabi Light et le développement de la filière gazière, en complément des infrastructures électriques flottantes déployées dans l'Estuaire du Komo.
 
-À travers le deuxième module de l'Observatoire Numérique du Gabon, j'ai modélisé l'activité maritime sur ces deux pôles à l'aide d'une architecture Python (GeoPandas, Shapely, NumPy), Django REST Framework et Next.js :
+À travers son deuxième volet, l'Observatoire Numérique du Gabon modélise l'activité maritime et énergétique sur ces deux pôles :
 
-1. Suivi différencié des unités énergétiques :
-La cartographie AIS suit à la fois les pétroliers long-courriers (Suezmax et Aframax en chargement ou au mouillage au Cap Lopez), les navires de support offshore (PSV et AHTS opérant depuis le Port Môle de Port-Gentil) ainsi que les centrales électriques flottantes Karpowership (Deniz Sultan et Koray Bey) amarrées à Owendo / Alénakiri pour soutenir le réseau SEEG du Grand Libreville.
+1. Suivi différencié des actifs énergétiques et offshore :
+La cartographie AIS intègre à la fois les pétroliers long-courriers (tels que le Suezmax MT Dim IMO 9446374 et l'Aframax Rio IMO 9273844), les unités flottantes de stockage et de liquéfaction de Perenco (FSO Mayumba IMO 8420127 et FSU LNG Cap Lopez IMO 9241267), les navires de support offshore opérant depuis le Port Môle de Port-Gentil (Bourbon Liberty 252 et Bourbon Explorer 513), ainsi que les centrales électriques flottantes Karpowership (Koray Bey IMO 9086203 et Deniz Sultan IMO 9122928) amarrées à Owendo / Alénakiri pour alimenter le réseau SEEG du Grand Libreville.
 
 2. Économétrie des recettes d'exportation et cadrage budgétaire :
-Sur 72 mois d'observations (2020-2025), notre modèle Log-Linéaire estime l'élasticité de la valeur exportée aux variations du baril Rabi Light (${liveSimulation.simOilPrice} USD/bbl). Le chiffre d'affaires annuel à l'export de la filière pétrolière s'établit à ${liveSimulation.simOil} milliards FCFA dans le scénario simulé, contribuant aux ${liveSimulation.customsRoyalties} milliards FCFA de recettes fiscales, douanières et de partage de production qui reviennent annuellement au budget de l'État gabonais.
+Sur 72 mois d'observations consolidées (2020-2025), le modèle Log-Linéaire mesure l'élasticité de la valeur exportée aux variations du baril de Brent et de Rabi Light (${liveSimulation.simOilPrice} USD/bbl) ainsi qu'aux conditions océanographiques en direct (houle Open-Meteo Marine au Cap Lopez). Le chiffre d'affaires annuel à l'export de la filière pétrolière s'établit à ${liveSimulation.simOil} milliards FCFA dans le scénario simulé, contribuant aux ${liveSimulation.customsRoyalties} milliards FCFA de recettes fiscales, douanières et de partage de production qui reviennent annuellement au budget de l'État gabonais.
 
-Le dépôt Open Source et la démonstration interactive sont disponibles en ligne pour échanger avec les équipes techniques du secteur énergétique.
+La plateforme interactive et le dépôt Open Source sont accessibles via le premier commentaire.
 
 #PortGentil #CapLopez #Gabon #Petrole #RabiLight #Perenco #AssalaEnergy #Offshore #DataScience #MIASHS #Geomatique`,
+        firstComment: `Accès direct à la carte interactive (zoom Port-Gentil & Terminal du Cap Lopez) : https://observatoire-maritime-gabon.vercel.app/\n\nCode source Open Source : https://github.com/maike-mp/observatoire-maritime-gabon`,
       },
       {
         id: "post-hybrid-ml-architecture",
         targetAudience: "Directeurs Data Science, Économistes DGEPF / BEAC, Ingénieurs Machine Learning",
         title:
-          "Publication Méthodologique — Pourquoi combiner Batch OLS et Online Learning RLS ?",
-        content: `Faut-il appliquer des algorithmes d'apprentissage en continu (Online Learning) sur un observatoire maritime et macro-économique ?
+          "Publication #5 (Méthodologie Data Science) — Pourquoi combiner Batch OLS et Online Learning RLS ?",
+        content: `Quelle architecture statistique adopter pour modéliser simultanément des flux maritimes AIS à haute fréquence et des agrégats macro-budgétaires nationaux ?
 
-Lors de la conception du deuxième volet de l'Observatoire Numérique du Gabon, j'ai fait le choix d'une architecture hybride à deux vitesses afin de respecter la fréquence propre à chaque phénomène physique et économique :
+Dans le cadre de son deuxième module dédié au trafic portuaire et aux matières premières, l'Observatoire Numérique du Gabon a retenu une architecture hybride à deux vitesses afin de respecter la fréquence propre à chaque phénomène physique et économique :
 
 1. Échelle macro-budgétaire (basse fréquence) : Modèle Batch OLS sur référentiel historique consolidé (2020-2025)
-Les recettes fiscales et douanières de l'État gabonais (environ 1 296 à 1 435 milliards FCFA par an issus des exportations maritimes, soit près de 10,5 % du PIB nominal de 12 650 milliards FCFA) se constatent à fréquence mensuelle ou trimestrielle. Ré-entraîner un modèle macro-économique toutes les quelques secondes sur des micro-fluctuations de marché conduirait à sur-apprendre le bruit à court terme et à dégrader la stabilité des estimateurs. L'estimateur par Moindres Carrés Ordinaires matriciels (OLS) sur séries mensuelles consolidées garantit des élasticités structurelles robustes et interprétables (R² = ${dashboard.econometric_model.r_squared}).
+Les recettes fiscales et douanières de l'État gabonais (environ 1 296 à 1 435 milliards FCFA par an issus des exportations maritimes, soit près de 10,5 % du PIB nominal de 12 650 milliards FCFA) se constatent à fréquence mensuelle ou trimestrielle. Ré-entraîner un modèle macro-économique en continu sur des fluctuations intra-journalières conduirait à sur-apprendre le bruit à court terme et à déstabiliser les paramètres structurels. L'estimateur par Moindres Carrés Ordinaires matriciels (OLS) sur 72 observations mensuelles consolidées garantit des élasticités robustes et interprétables (R² = ${dashboard.econometric_model.r_squared}).
 
-2. Échelle opérationnelle portuaire (haute fréquence AIS) : Moindres Carrés Récursifs (RLS) et Filtre de Kalman
-À l'inverse, sur la rade d'Owendo et au Cap Lopez, chaque manoeuvre d'accostage et chaque relevé océanographique (hauteur de houle en direct) constituent une observation physique immédiate :
-- Un algorithme de Moindres Carrés Récursifs avec facteur d'oubli exponentiel (lambda = ${hybridOnline.forgetting_factor_lambda}) met à jour en continu le vecteur de paramètres prédisant la durée d'attente en rade sans avoir à retraiter l'intégralité de l'historique.
-- Un Filtre de Kalman unidimensionnel ajuste en temps réel la densité de l'eau saumâtre dans l'Estuaire du Komo (${hybridOnline.kalman_hydrostatic_calibration.estimated_komo_density_t_m3} t/m3) injectée dans la formule hydrostatique de jaugeage par tirant d'eau (ΔDraft × TPC).
-- Un test séquentiel CUSUM surveille les résidus de prédiction afin de détecter toute rupture de cadence portuaire.
+2. Échelle opérationnelle portuaire (haute fréquence AIS et météo marine) : Moindres Carrés Récursifs (RLS) et Filtre de Kalman
+À l'inverse, sur la rade d'Owendo et au Cap Lopez, chaque manoeuvre d'accostage et chaque relevé océanographique (hauteur de houle en direct via Open-Meteo Marine) constituent une observation physique immédiate :
+- Un algorithme de Moindres Carrés Récursifs avec facteur d'oubli exponentiel (lambda = ${hybridOnline.forgetting_factor_lambda}) met à jour séquentiellement le vecteur de paramètres prédisant la durée d'attente en rade sans retraiter l'intégralité de l'historique.
+- Un Filtre de Kalman unidimensionnel calibre la densité de l'eau saumâtre dans l'Estuaire du Komo (${hybridOnline.kalman_hydrostatic_calibration.estimated_komo_density_t_m3} t/m3) injectée dans la formule hydrostatique de jaugeage par tirant d'eau (ΔDraft × TPC).
+- Un test séquentiel CUSUM contrôle les résidus de prédiction afin de détecter toute rupture de cadence portuaire.
 
-Le code complet de cette architecture hybride est documenté et accessible en Open Source.
+Le code complet de cette architecture hybride est ouvert et consultable via le lien en premier commentaire.
 
 #DataScience #MachineLearning #OnlineLearning #KalmanFilter #Econometrie #MIASHS #Gabon #CEMAC #Python #Django`,
+        firstComment: `Laboratoire interactif (Modèles OLS, RLS, Filtre de Kalman & Calculateur Hydrostatique) : https://observatoire-maritime-gabon.vercel.app/\n\nDépôt GitHub Open Source : https://github.com/maike-mp/observatoire-maritime-gabon`,
       },
     ];
   }, [dashboard, liveSimulation, waitReductionHours, hybridOnline]);
@@ -570,6 +574,13 @@ Le code complet de cette architecture hybride est documenté et accessible en Op
     navigator.clipboard.writeText(text);
     setCopiedPost(true);
     setTimeout(() => setCopiedPost(false), 2500);
+  };
+
+  const handleCopyComment = () => {
+    const text = linkedinPosts[selectedPostIndex]?.firstComment || "";
+    navigator.clipboard.writeText(text);
+    setCopiedComment(true);
+    setTimeout(() => setCopiedComment(false), 2500);
   };
 
   const showLinkedinTab = isLocalEnv && !previewPublicMode;
@@ -2411,10 +2422,32 @@ Le code complet de cette architecture hybride est documenté et accessible en Op
                   </div>
 
                   <pre
-                    className={`mt-4 border rounded-xl p-4 text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed max-h-[520px] overflow-y-auto ${bgSubCard}`}
+                    className={`mt-4 border rounded-xl p-4 text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed max-h-[380px] overflow-y-auto ${bgSubCard}`}
                   >
                     {linkedinPosts[selectedPostIndex]?.content}
                   </pre>
+
+                  {/* Premier commentaire prêt à coller sous la publication LinkedIn (Liens Vercel & GitHub) */}
+                  <div className="mt-4 pt-4 border-t border-slate-800">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <span className="text-xs font-bold text-amber-300">
+                        Premier Commentaire à publier sous le post (Liens Vercel &amp; GitHub Open
+                        Source) :
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyComment}
+                        className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 transition"
+                      >
+                        {copiedComment ? "Commentaire Copié" : "Copier le 1er Commentaire"}
+                      </button>
+                    </div>
+                    <pre
+                      className={`border rounded-xl p-3 text-xs text-sky-200 whitespace-pre-wrap font-mono leading-relaxed ${bgSubCard}`}
+                    >
+                      {linkedinPosts[selectedPostIndex]?.firstComment}
+                    </pre>
+                  </div>
                 </div>
               </div>
             </div>
