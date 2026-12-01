@@ -304,7 +304,7 @@ async function probeAisStreamGabon(forceProbe: boolean) {
     let ws: WebSocket;
     try {
       ws = new WebSocket("wss://stream.aisstream.io/v0/stream", {
-        handshakeTimeout: 4000,
+        handshakeTimeout: 6000,
       });
     } catch (err: any) {
       finish("connection_error", `Erreur d'initialisation WebSocket AISStream.io : ${err?.message || err}`);
@@ -320,7 +320,7 @@ async function probeAisStreamGabon(forceProbe: boolean) {
           messagesCount > 0 ? "connected_live" : "connected_0_vessels",
           messagesCount > 0
             ? `Flux AISStream.io actif : ${messagesCount} trame(s) AIS réelle(s) reçue(s) sur la ZEE du Gabon.`
-            : "Connecté à AISStream.io (ZEE Gabon : Owendo, Port-Gentil, Cap Lopez, Gamba, Mayumba) — Aucune trame AIS terrestre reçue sur la fenêtre d'écoute actuelle. Politique zéro donnée fictive appliquée."
+            : "Connecté à AISStream.io (Abonnement ZEE Gabon confirmé : Owendo, Port-Gentil, Cap Lopez, Gamba, Mayumba) — Aucune trame AIS terrestre reçue sur la fenêtre d'écoute actuelle. Politique zéro donnée fictive appliquée."
         );
       } else {
         finish(
@@ -328,7 +328,7 @@ async function probeAisStreamGabon(forceProbe: boolean) {
           "Serveur WebSocket AISStream.io injoignable (délai de connexion dépassé). Aucune position fictive affichée ; l'infrastructure portuaire et les flux marchés/météo marine restent 100 % en direct."
         );
       }
-    }, 5200);
+    }, 7800);
 
     ws.on("open", () => {
       connected = true;
