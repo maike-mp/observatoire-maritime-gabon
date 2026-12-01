@@ -32,6 +32,8 @@ export interface VesselRecord {
   heading_deg: number;
   lat: number;
   lon: number;
+  last_seen_utc?: string;
+  data_source?: string;
 }
 
 export interface TerminalRecord {
@@ -507,12 +509,14 @@ export default function MaritimeRadarMap({
       });
 
       marker.bindTooltip(
-        `<div style="font-size:11.5px;line-height:1.4;">
+        `<div style="font-size:11.5px;line-height:1.45;">
           <div style="font-weight:700;color:${colorCfg.hex};">${vessel.vessel_name} (${vessel.flag})</div>
-          <div>Port : <b>${vessel.hub} (${vessel.terminal_id})</b> | ${vessel.status_ais}</div>
-          <div>MMSI : <b>${vessel.mmsi}</b> | ΔDraft : <b>+${vessel.delta_draft_m} m</b> (${vessel.draft_arrival_m}m → ${vessel.draft_departure_m}m)</div>
-          <div>Tonnage Hydrostatique : <b>${vessel.estimated_cargo_tonnes.toLocaleString("fr-FR")} t</b> (${vessel.cargo_value_bn_xaf} Mds XAF)</div>
+          <div>Zone : <b>${vessel.hub}</b> | ${vessel.status_ais}</div>
+          <div>MMSI : <b>${vessel.mmsi}</b> | IMO : <b>${vessel.imo}</b></div>
+          <div>Vitesse : <b>${vessel.speed_knots} kn</b> | Cap : <b>${vessel.heading_deg}°</b></div>
+          <div>Tirant d'eau AIS : <b>${vessel.draft_departure_m > 0 ? `${vessel.draft_departure_m} m` : "Non transmis"}</b></div>
           <div>Destination : <b>${vessel.destination}</b></div>
+          <div style="color:#34d399;font-size:10px;margin-top:2px;">Source : ${vessel.data_source || "AISStream.io Temps Réel"}</div>
         </div>`,
         { direction: "top", offset: [0, -12] }
       );
@@ -641,7 +645,7 @@ export default function MaritimeRadarMap({
         <div
           className={`${
             showLegendMobile ? "block" : "hidden sm:block"
-          } absolute bottom-11 sm:bottom-3 left-2.5 sm:left-3 z-[500] bg-slate-950/92 backdrop-blur-md border border-slate-800/90 rounded-xl p-2.5 sm:p-3 text-xs shadow-xl max-w-[270px] sm:max-w-md pointer-events-auto`}
+          } absolute bottom-11 sm:bottom-3 left-2.5 sm:left-3 z-[500] bg-slate-950/95 backdrop-blur-md border border-slate-700 rounded-xl p-2.5 sm:p-3 text-xs shadow-2xl max-w-[270px] sm:max-w-md pointer-events-auto`}
         >
           <div className="font-semibold text-slate-200 mb-1.5 flex items-center justify-between gap-3">
             <span className="text-[11px] sm:text-xs">Légende Flotte AIS</span>

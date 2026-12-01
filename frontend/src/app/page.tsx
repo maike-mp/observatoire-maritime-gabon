@@ -18,8 +18,7 @@ const MaritimeRadarMap = dynamic(() => import("../components/MaritimeRadarMap"),
   ),
 });
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8002/api/v1";
+const LIVE_API_ENDPOINT = "/api/live-maritime";
 
 type PageKey =
   | "portal_vitrine"
@@ -142,11 +141,12 @@ export default function MaritimeObservatoryPage() {
   const [copiedPost, setCopiedPost] = useState<boolean>(false);
   const [copiedComment, setCopiedComment] = useState<boolean>(false);
 
-  // Contrôle du Flux Continu API
+  // Contrôle du Flux Continu API Temps Réel (Next.js Serverless sur Vercel & Local)
   const [livePollingEnabled, setLivePollingEnabled] = useState<boolean>(true);
-  const [pollIntervalSec] = useState<number>(5);
+  const [pollIntervalSec] = useState<number>(30);
   const [tickCount, setTickCount] = useState<number>(0);
   const [lastSyncTime, setLastSyncTime] = useState<string>("--:--:--");
+  const [isRefreshingLive, setIsRefreshingLive] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -188,75 +188,53 @@ export default function MaritimeObservatoryPage() {
   }, [dashboard]);
 
   useEffect(() => {
-    if (allVessels.length === 0) return;
+    if (allVessels.length === 0) {
+      setSelectedVessel(null);
+      return;
+    }
     if (!selectedVessel) {
       setSelectedVessel(allVessels[0]);
     } else {
       const updated = allVessels.find((v) => v.mmsi === selectedVessel.mmsi);
-      if (updated) {
-        setSelectedVessel(updated);
-      }
+      setSelectedVessel(updated || allVessels[0]);
     }
   }, [allVessels]);
 
+  const fetchLiveMaritime = async (force = false) => {
+    try {
+      setIsRefreshingLive(true);
+      const url = force
+        ? `${LIVE_API_ENDPOINT}?force=1&t=${Date.now()}`
+        : `${LIVE_API_ENDPOINT}?t=${Date.now()}`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      setDashboard(data);
+      setApiConnected(true);
+      setTickCount((prev) => prev + 1);
+      const serverTime =
+        data?.live_telemetry?.server_time_libreville ||
+        new Date().toLocaleTimeString("fr-FR");
+      setLastSyncTime(serverTime);
+    } catch {
+      setApiConnected(false);
+    } finally {
+      setIsRefreshingLive(false);
+    }
+  };
+
   useEffect(() => {
-    let isMounted = true;
-
-    const fetchDashboardTick = () => {
-      const query = new URLSearchParams({
-        mn_shock_pct: String(mnShockPct),
-        oil_shock_pct: String(oilShockPct),
-        wood_shock_pct: String(woodShockPct),
-        calls_shock_pct: String(callsShockPct),
-        bdi_shock_pct: String(bdiShockPct),
-        wait_reduction_hours: String(waitReductionHours),
-        live_tick: String(Date.now()),
-      });
-
-      fetch(`${API_BASE_URL}/maritime-dashboard/?${query.toString()}`, {
-        cache: "no-store",
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error("API status not 200");
-          return res.json();
-        })
-        .then((data) => {
-          if (!isMounted) return;
-          setDashboard(data);
-          setApiConnected(true);
-          setTickCount((prev) => prev + 1);
-          const serverTime =
-            data?.live_telemetry?.server_time_libreville ||
-            new Date().toLocaleTimeString("fr-FR");
-          setLastSyncTime(serverTime);
-        })
-        .catch(() => {
-          if (!isMounted) return;
-          setApiConnected(false);
-        });
-    };
-
-    fetchDashboardTick();
+    fetchLiveMaritime(false);
 
     let intervalId: any = null;
     if (livePollingEnabled) {
-      intervalId = setInterval(fetchDashboardTick, pollIntervalSec * 1000);
+      intervalId = setInterval(() => fetchLiveMaritime(false), pollIntervalSec * 1000);
     }
 
     return () => {
-      isMounted = false;
       if (intervalId) clearInterval(intervalId);
     };
-  }, [
-    mnShockPct,
-    oilShockPct,
-    woodShockPct,
-    callsShockPct,
-    bdiShockPct,
-    waitReductionHours,
-    livePollingEnabled,
-    pollIntervalSec,
-  ]);
+  }, [livePollingEnabled, pollIntervalSec]);
 
   const filteredVessels = useMemo(() => {
     return allVessels.filter((v) => {
@@ -611,8 +589,8 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
     },
     {
       key: "terminals_registry",
-      label: "Terminaux & Flotte (30)",
-      subtitle: "IFPP Erlang-C & Registre AIS",
+      label: `Terminaux & Flotte (${allVessels.length})`,
+      subtitle: "Infrastructure & AIS Temps Réel",
       activeClass: "bg-amber-400 text-slate-950 border-amber-300",
     },
     {
@@ -673,25 +651,32 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                 </span>
                 <span className="px-2 py-0.5 text-[10px] font-medium rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">
                   {apiConnected
-                    ? `Flux API Actif (${livePollingEnabled ? `${pollIntervalSec}s` : "Pause"} | #${tickCount} | ${lastSyncTime})`
-                    : "Moteur Analytique Actif"}
+                    ? `API Temps Réel Actif (${lastSyncTime} Libreville | #${tickCount})`
+                    : "Connexion API Temps Réel..."}
                 </span>
-                {dashboard?.live_telemetry?.aisstream_websocket?.api_key_configured && (
+                {dashboard?.live_telemetry?.aisstream_websocket && (
                   <span
                     className={`px-2 py-0.5 text-[10px] font-semibold rounded-md border ${
-                      dashboard?.live_telemetry?.aisstream_websocket?.ws_connected
+                      dashboard.live_telemetry.aisstream_websocket.ws_connected
                         ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
                         : "bg-amber-500/15 text-amber-300 border-amber-500/35"
                     }`}
                   >
-                    {dashboard?.live_telemetry?.aisstream_websocket?.ws_connected
-                      ? `AISStream WebSocket : Connecté (${
-                          dashboard?.live_telemetry?.aisstream_websocket?.messages_received_count ||
-                          0
-                        } msg AIS)`
-                      : "AISStream WebSocket : Connexion..."}
+                    {dashboard.live_telemetry.aisstream_websocket.ws_connected
+                      ? `AISStream.io : Connecté (${dashboard.live_telemetry.aisstream_websocket.live_vessels_count || 0} navire)`
+                      : dashboard.live_telemetry.aisstream_websocket.status_code === "api_key_missing"
+                      ? "AISStream.io : Clé serveur non configurée"
+                      : "AISStream.io : En attente de signal"}
                   </span>
                 )}
+                <button
+                  type="button"
+                  onClick={() => fetchLiveMaritime(true)}
+                  disabled={isRefreshingLive}
+                  className="px-2.5 py-0.5 text-[10px] font-semibold rounded-md border bg-emerald-500/20 text-emerald-200 border-emerald-500/40 hover:bg-emerald-500 hover:text-slate-950 transition disabled:opacity-50"
+                >
+                  {isRefreshingLive ? "Interrogation..." : "Actualiser Direct"}
+                </button>
                 <button
                   type="button"
                   onClick={() => setLivePollingEnabled(!livePollingEnabled)}
@@ -701,7 +686,7 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                       : "bg-amber-500/20 text-amber-300 border-amber-500/40"
                   }`}
                 >
-                  {livePollingEnabled ? "Suspendre Flux" : "Reprendre Flux (5s)"}
+                  {livePollingEnabled ? "Auto (30s) : ON" : "Auto : Pause"}
                 </button>
                 <button
                   type="button"
@@ -783,82 +768,129 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
 
       {/* Contenu Principal */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
-        {/* Bandeau de 6 KPIs Stratégiques Lumineux (2 colonnes sur smartphone, 3 sur tablette, 6 sur desktop) */}
+        {/* Bandeau de 6 KPIs Stratégiques 100 % Données Réelles (Direct + Références Officielles) */}
         <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
           <div className={`border rounded-xl p-3 sm:p-4 shadow-md ${bgCard}`}>
-            <div className="text-[11px] sm:text-xs text-slate-400 mb-1">Flotte AIS Active</div>
+            <div className="text-[11px] sm:text-xs text-slate-400 mb-1 flex items-center justify-between gap-1">
+              <span>Flotte AIS (Direct)</span>
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                AIS LIVE
+              </span>
+            </div>
             <div className="text-xl sm:text-2xl font-bold text-white font-mono">
-              {dashboard.kpis_realtime.active_vessels_count}{" "}
-              <span className="text-[11px] font-sans font-normal text-slate-400">navires</span>
+              {allVessels.length}{" "}
+              <span className="text-[11px] font-sans font-normal text-slate-400">
+                {allVessels.length > 1 ? "navires" : "navire"}
+              </span>
             </div>
             <div className="mt-1 text-[10px] sm:text-[11px] text-amber-300 font-medium truncate">
               {dashboard.kpis_realtime.owendo_vessels_count} Owendo /{" "}
-              {dashboard.kpis_realtime.port_gentil_vessels_count} POG
+              {dashboard.kpis_realtime.port_gentil_vessels_count} POG (Zéro fictif)
             </div>
           </div>
 
           <div className={`border rounded-xl p-3 sm:p-4 shadow-md ${bgCard}`}>
-            <div className="text-[11px] sm:text-xs text-slate-400 mb-1 truncate">
-              Tonnage Jaugé (ΔDraft×TPC)
+            <div className="text-[11px] sm:text-xs text-slate-400 mb-1 flex items-center justify-between gap-1">
+              <span className="truncate">Houle Marine</span>
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">
+                LIVE
+              </span>
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-amber-300 font-mono">
-              {(dashboard.kpis_realtime.total_hydrostatic_cargo_tonnes / 1000).toFixed(0)}k{" "}
-              <span className="text-[11px] font-sans font-normal text-slate-400">t</span>
+            <div className="text-xl sm:text-2xl font-bold text-sky-300 font-mono">
+              {dashboard?.live_telemetry?.marine_owendo?.wave_height_m !== undefined &&
+              dashboard?.live_telemetry?.marine_owendo?.wave_height_m !== null
+                ? `${dashboard.live_telemetry.marine_owendo.wave_height_m} m`
+                : "--"}
             </div>
             <div className="mt-1 text-[10px] sm:text-[11px] text-slate-400 truncate">
-              Valeur :{" "}
+              Owendo • Cap Lopez :{" "}
               <span className="text-slate-200 font-semibold">
-                {dashboard.kpis_realtime.total_active_cargo_value_bn_xaf} Mds XAF
+                {dashboard?.live_telemetry?.marine_cap_lopez?.wave_height_m !== undefined &&
+                dashboard?.live_telemetry?.marine_cap_lopez?.wave_height_m !== null
+                  ? `${dashboard.live_telemetry.marine_cap_lopez.wave_height_m} m`
+                  : "--"}
               </span>
             </div>
           </div>
 
           <div className={`border rounded-xl p-3 sm:p-4 shadow-md ${bgCard}`}>
-            <div className="text-[11px] sm:text-xs text-slate-400 mb-1">Manganèse 44% Mn</div>
+            <div className="text-[11px] sm:text-xs text-slate-400 mb-1 flex items-center justify-between gap-1">
+              <span className="truncate">Brent / Rabi Light</span>
+              <span
+                className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                  dashboard?.live_telemetry?.brent_market?.live
+                    ? "bg-emerald-500/20 text-emerald-300"
+                    : "bg-slate-800 text-slate-400"
+                }`}
+              >
+                {dashboard?.live_telemetry?.brent_market?.live ? "LIVE" : "RÉF."}
+              </span>
+            </div>
             <div className="text-xl sm:text-2xl font-bold text-white font-mono">
-              {liveSimulation.simMnPrice}{" "}
+              {dashboard?.live_telemetry?.brent_market?.brent_usd_bbl ??
+                dashboard.kpis_realtime.latest_brent_usd_bbl}{" "}
+              <span className="text-[11px] font-sans font-normal text-slate-400">$/bbl</span>
+            </div>
+            <div className="mt-1 text-[10px] sm:text-[11px] text-rose-300/90 truncate">
+              Rabi Light :{" "}
+              {dashboard?.live_telemetry?.brent_market?.rabi_light_usd_bbl ??
+                dashboard.kpis_realtime.latest_rabi_light_usd_bbl}{" "}
+              $ (Yahoo BZ=F)
+            </div>
+          </div>
+
+          <div className={`border rounded-xl p-3 sm:p-4 shadow-md ${bgCard}`}>
+            <div className="text-[11px] sm:text-xs text-slate-400 mb-1 flex items-center justify-between gap-1">
+              <span className="truncate">Change USD / XAF</span>
+              <span
+                className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                  dashboard?.live_telemetry?.fx_market?.live
+                    ? "bg-emerald-500/20 text-emerald-300"
+                    : "bg-slate-800 text-slate-400"
+                }`}
+              >
+                {dashboard?.live_telemetry?.fx_market?.live ? "LIVE" : "RÉF."}
+              </span>
+            </div>
+            <div className="text-xl sm:text-2xl font-bold text-emerald-300 font-mono">
+              {dashboard?.live_telemetry?.fx_market?.usd_xaf ??
+                dashboard.kpis_realtime.latest_usd_xaf}{" "}
+              <span className="text-[11px] font-sans font-normal text-slate-400">FCFA</span>
+            </div>
+            <div className="mt-1 text-[10px] sm:text-[11px] text-slate-400 truncate">
+              Open ER-API • EUR fixe 655,96
+            </div>
+          </div>
+
+          <div className={`border rounded-xl p-3 sm:p-4 shadow-md ${bgCard}`}>
+            <div className="text-[11px] sm:text-xs text-slate-400 mb-1 flex items-center justify-between gap-1">
+              <span className="truncate">Manganèse 44%</span>
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                MENSUEL
+              </span>
+            </div>
+            <div className="text-xl sm:text-2xl font-bold text-white font-mono">
+              {dashboard.kpis_realtime.latest_manganese_44_usd_t}{" "}
               <span className="text-[11px] font-sans font-normal text-slate-400">USD/t</span>
             </div>
             <div className="mt-1 text-[10px] sm:text-[11px] text-amber-300/90 truncate">
-              Moanda / COMILOG &amp; NOIP
+              Réf. officielle (Moanda / Owendo)
             </div>
           </div>
 
           <div className={`border rounded-xl p-3 sm:p-4 shadow-md ${bgCard}`}>
-            <div className="text-[11px] sm:text-xs text-slate-400 mb-1">Brut Rabi Light</div>
-            <div className="text-xl sm:text-2xl font-bold text-white font-mono">
-              {liveSimulation.simOilPrice}{" "}
-              <span className="text-[11px] font-sans font-normal text-slate-400">USD/bbl</span>
+            <div className="text-[11px] sm:text-xs text-slate-400 mb-1 flex items-center justify-between gap-1">
+              <span className="truncate">Bois Okoumé</span>
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
+                MENSUEL
+              </span>
             </div>
-            <div className="mt-1 text-[10px] sm:text-[11px] text-rose-300/90 truncate">
-              Terminal du Cap Lopez
-            </div>
-          </div>
-
-          <div className={`border rounded-xl p-3 sm:p-4 shadow-md ${bgCard}`}>
-            <div className="text-[11px] sm:text-xs text-slate-400 mb-1">Bois Okoumé (Nkok)</div>
             <div className="text-xl sm:text-2xl font-bold text-white font-mono">
-              {liveSimulation.simWoodPrice}{" "}
+              {dashboard.kpis_realtime.latest_okoume_eur_m3}{" "}
               <span className="text-[11px] font-sans font-normal text-slate-400">EUR/m³</span>
             </div>
             <div className="mt-1 text-[10px] sm:text-[11px] text-emerald-300/90 truncate">
-              ZES de Nkok / Export OCT
-            </div>
-          </div>
-
-          <div className={`border border-purple-500/35 rounded-xl p-3 sm:p-4 shadow-md ${bgCard}`}>
-            <div className="text-[11px] sm:text-xs text-purple-300 mb-1 truncate">
-              Online RLS (Attente Rade)
-            </div>
-            <div className="text-xl sm:text-2xl font-bold text-purple-300 font-mono">
-              {hybridOnline.latest_prediction.predicted_wait_h}h{" "}
-              <span className="text-[10px] font-sans font-normal text-slate-400">
-                (Err: {hybridOnline.latest_prediction.abs_error_h}h)
-              </span>
-            </div>
-            <div className="mt-1 text-[10px] sm:text-[11px] text-sky-300 font-medium truncate">
-              Kalman ρ : {hybridOnline.kalman_hydrostatic_calibration.estimated_komo_density_t_m3}{" "}
-              t/m³
+              Réf. officielle (ZES Nkok / OCT)
             </div>
           </div>
         </section>
@@ -957,7 +989,7 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                   onClick={() => setActivePage("terminals_registry")}
                   className="text-xs font-semibold text-sky-400 hover:text-sky-300 underline"
                 >
-                  Registre complet (30 navires)
+                  Registre AIS en direct ({allVessels.length})
                 </button>
               </div>
             </div>
@@ -978,7 +1010,7 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                 />
               </div>
 
-              {/* Fiche Technique du Navire Sélectionné */}
+              {/* Fiche Technique du Navire AIS Réel OU Moniteur Temps Réel ZEE Gabon */}
               <div
                 className={`lg:col-span-4 border rounded-xl p-5 flex flex-col justify-between shadow-xl ${bgCard}`}
               >
@@ -1006,126 +1038,175 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
 
                     <div className={`border rounded-xl p-3.5 space-y-2 text-xs ${bgSubCard}`}>
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Statut AIS :</span>
+                        <span className="text-slate-400">Statut AIS (Direct) :</span>
                         <span className="font-semibold text-emerald-300">
                           {selectedVessel.status_ais}
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Position GPS :</span>
+                        <span className="text-slate-400">Position GPS réelle :</span>
                         <span className="font-mono text-slate-200">
-                          {selectedVessel.lat.toFixed(4)}° N, {selectedVessel.lon.toFixed(4)}° E (
-                          {selectedVessel.speed_knots} kn)
+                          {selectedVessel.lat.toFixed(4)}°, {selectedVessel.lon.toFixed(4)}°
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Filière Gabon :</span>
-                        <span className="font-medium text-amber-300 text-right max-w-[210px]">
-                          {selectedVessel.cargo_subtype}
+                        <span className="text-slate-400">Vitesse / Cap AIS :</span>
+                        <span className="font-mono text-amber-300">
+                          {selectedVessel.speed_knots} kn • {selectedVessel.heading_deg}°
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Destination :</span>
+                        <span className="text-slate-400">Destination transmise :</span>
                         <span className="font-semibold text-sky-300">
                           {selectedVessel.destination}
                         </span>
                       </div>
-                    </div>
-
-                    {/* Jaugeage Hydrostatique (ΔDraft × TPC) */}
-                    <div
-                      className={`border border-emerald-500/30 rounded-xl p-4 space-y-3 ${bgSubCard}`}
-                    >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                          Jaugeage Hydrostatique (ΔDraft × TPC)
-                        </span>
-                        <span className="text-[11px] font-mono text-slate-400">
-                          {selectedVessel.length_m}m × {selectedVessel.beam_m}m
+                        <span className="text-slate-400">Tirant d&apos;eau AIS :</span>
+                        <span className="font-mono text-slate-200">
+                          {selectedVessel.draft_departure_m > 0
+                            ? `${selectedVessel.draft_departure_m} m`
+                            : "Non transmis par la balise"}
                         </span>
                       </div>
-
-                      <div className="space-y-2.5 pt-1">
-                        <div>
-                          <div className="flex justify-between text-[11px] text-slate-300 mb-1">
-                            <span>Tirant d&apos;eau Arrivée (Lest) :</span>
-                            <span className="font-mono font-semibold">
-                              {selectedVessel.draft_arrival_m} m
-                            </span>
-                          </div>
-                          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-sky-400 rounded-full"
-                              style={{
-                                width: `${Math.min(
-                                  100,
-                                  (selectedVessel.draft_arrival_m / 18) * 100
-                                )}%`,
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="flex justify-between text-[11px] text-slate-300 mb-1">
-                            <span>Tirant d&apos;eau Actuel / Départ :</span>
-                            <span className="font-mono font-semibold text-amber-300">
-                              {selectedVessel.draft_departure_m} m (+{selectedVessel.delta_draft_m}{" "}
-                              m)
-                            </span>
-                          </div>
-                          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-amber-400 rounded-full transition-all duration-500"
-                              style={{
-                                width: `${Math.min(
-                                  100,
-                                  (selectedVessel.draft_departure_m / 18) * 100
-                                )}%`,
-                              }}
-                            />
-                          </div>
-                        </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-400">Dimensions AIS :</span>
+                        <span className="font-mono text-slate-200">
+                          {selectedVessel.length_m > 0 && selectedVessel.beam_m > 0
+                            ? `${selectedVessel.length_m} m × ${selectedVessel.beam_m} m`
+                            : "En attente trame statique"}
+                        </span>
                       </div>
-
-                      <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800/80 text-xs">
-                        <div className="bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">
-                          <div className="text-[10px] text-slate-400">Coefficient TPC</div>
-                          <div className="text-sm font-bold text-white font-mono">
-                            {selectedVessel.tpc_tonnes_per_cm} t/cm
-                          </div>
-                        </div>
-                        <div className="bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">
-                          <div className="text-[10px] text-slate-400">Tonnage Net Jaugé</div>
-                          <div className="text-sm font-bold text-emerald-300 font-mono">
-                            {selectedVessel.estimated_cargo_tonnes.toLocaleString("fr-FR")} t
-                          </div>
-                        </div>
-                        <div className="bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">
-                          <div className="text-[10px] text-slate-400">Attente Rade / Quai</div>
-                          <div className="text-sm font-bold text-amber-300 font-mono">
-                            {selectedVessel.wait_hours}h / {selectedVessel.berth_hours}h
-                          </div>
-                        </div>
-                        <div className="bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">
-                          <div className="text-[10px] text-slate-400">Valeur Estimée</div>
-                          <div className="text-sm font-bold text-sky-300 font-mono">
-                            {selectedVessel.cargo_value_bn_xaf} Mds XAF
-                          </div>
-                        </div>
+                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-800/80">
+                        <span className="text-slate-400">Source :</span>
+                        <span className="text-[11px] font-semibold text-emerald-300">
+                          {selectedVessel.data_source || "AISStream.io Temps Réel"}
+                        </span>
                       </div>
                     </div>
                   </div>
-                ) : null}
+                ) : (
+                  <div className="space-y-4">
+                    <div className="border-b border-slate-800 pb-3">
+                      <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        Politique 100 % Données Réelles
+                      </span>
+                      <h2 className="text-base font-bold text-white mt-2">
+                        Moniteur Temps Réel — ZEE Gabon
+                      </h2>
+                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                        Aucune position de navire simulée ou figée n&apos;est affichée. La carte
+                        affiche l&apos;infrastructure portuaire réelle du Gabon (6 terminaux,
+                        chenaux, Transgabonais) et place uniquement les navires captés en direct par
+                        AISStream.io.
+                      </p>
+                    </div>
+
+                    {/* État AISStream.io */}
+                    <div className={`border rounded-xl p-3.5 space-y-2 text-xs ${bgSubCard}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-white">Flux WebSocket AISStream.io</span>
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                            dashboard?.live_telemetry?.aisstream_websocket?.ws_connected
+                              ? "bg-emerald-500/20 text-emerald-300"
+                              : "bg-amber-500/20 text-amber-300"
+                          }`}
+                        >
+                          {dashboard?.live_telemetry?.aisstream_websocket?.ws_connected
+                            ? "CONNECTÉ"
+                            : "VEILLE / HORS PORTÉE"}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300 leading-relaxed">
+                        {dashboard?.live_telemetry?.aisstream_websocket?.detail ||
+                          "Interrogation en cours du flux WebSocket AISStream.io sur la Zone Économique Exclusive du Gabon..."}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => fetchLiveMaritime(true)}
+                        disabled={isRefreshingLive}
+                        className="w-full mt-1 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition disabled:opacity-50"
+                      >
+                        {isRefreshingLive
+                          ? "Écoute AISStream.io en cours..."
+                          : "Réinterroger AISStream.io maintenant"}
+                      </button>
+                    </div>
+
+                    {/* Météo Marine Temps Réel Open-Meteo */}
+                    <div className={`border border-sky-500/30 rounded-xl p-3.5 space-y-2.5 text-xs ${bgSubCard}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-sky-300">
+                          Océanographie Temps Réel (Open-Meteo)
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400">Direct</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
+                          <div className="text-[10px] text-amber-300 font-semibold">
+                            Estuaire d&apos;Owendo
+                          </div>
+                          <div className="text-sm font-bold text-white font-mono mt-0.5">
+                            Houle :{" "}
+                            {dashboard?.live_telemetry?.marine_owendo?.wave_height_m ?? "--"} m
+                          </div>
+                          <div className="text-[10px] text-slate-400 mt-0.5">
+                            Mer :{" "}
+                            {dashboard?.live_telemetry?.marine_owendo?.sea_surface_temp_c ?? "--"} °C
+                          </div>
+                        </div>
+                        <div className="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
+                          <div className="text-[10px] text-rose-300 font-semibold">
+                            Cap Lopez / POG
+                          </div>
+                          <div className="text-sm font-bold text-white font-mono mt-0.5">
+                            Houle :{" "}
+                            {dashboard?.live_telemetry?.marine_cap_lopez?.wave_height_m ?? "--"} m
+                          </div>
+                          <div className="text-[10px] text-slate-400 mt-0.5">
+                            Mer :{" "}
+                            {dashboard?.live_telemetry?.marine_cap_lopez?.sea_surface_temp_c ??
+                              "--"}{" "}
+                            °C
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Marchés Directs */}
+                    <div className={`border border-emerald-500/30 rounded-xl p-3.5 space-y-1.5 text-xs ${bgSubCard}`}>
+                      <div className="font-bold text-emerald-300 mb-1">
+                        Flux Financiers Temps Réel
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Brent ICE (Yahoo BZ=F) :</span>
+                        <span className="font-mono font-bold text-white">
+                          {dashboard?.live_telemetry?.brent_market?.brent_usd_bbl ?? "--"} USD/bbl
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Change USD / XAF (ER-API) :</span>
+                        <span className="font-mono font-bold text-emerald-300">
+                          {dashboard?.live_telemetry?.fx_market?.usd_xaf ?? "--"} FCFA
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-                  <span>Cliquez sur un navire de la carte pour l&apos;inspecter</span>
+                  <span>
+                    {allVessels.length > 0
+                      ? "Cliquez sur un navire AIS pour l'inspecter"
+                      : "Infrastructure portuaire active (0 navire fictif)"}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setActivePage("hybrid_online_ml")}
                     className="font-mono text-purple-300 hover:underline"
                   >
-                    Calibrage Kalman
+                    Calculateur Draft Survey
                   </button>
                 </div>
               </div>
@@ -1272,6 +1353,21 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60">
+                    {filteredVessels.length === 0 && (
+                      <tr>
+                        <td colSpan={9} className="py-8 px-4 text-center text-slate-400">
+                          <div className="font-semibold text-slate-200 mb-1">
+                            Aucun signal AIS terrestre actuellement en cache sur la ZEE du Gabon
+                          </div>
+                          <div className="text-[11px] max-w-2xl mx-auto leading-relaxed">
+                            Conformément à la politique 100 % Données Réelles de l&apos;Observatoire,
+                            aucune position fictive ou figée n&apos;est affichée. Dès qu&apos;une
+                            trame réelle est reçue via AISStream.io, le navire apparaît
+                            automatiquement ici et sur la carte.
+                          </div>
+                        </td>
+                      </tr>
+                    )}
                     {filteredVessels.map((v) => {
                       const isKps = v.vessel_type.includes("Karpowership");
                       return (

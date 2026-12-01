@@ -499,7 +499,7 @@ export default function ObservatoryShowcasePortal({
                 Réalisation N°2 • Maritime &amp; Économie
               </span>
               <span className="text-[11px] font-mono text-emerald-400">
-                {kpisRealtime?.active_vessels_count || 30} navires AIS
+                AIS Temps Réel ({kpisRealtime?.active_vessels_count ?? 0})
               </span>
             </div>
             <h3 className="text-base font-bold text-white">

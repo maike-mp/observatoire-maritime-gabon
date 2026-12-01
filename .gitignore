@@ -6,6 +6,10 @@ __pycache__/
 venv/
 env/
 .env
+.env.local
+.env*.local
+frontend/.env.local
+frontend/.env*.local
 *.log
 
 # Next.js & Node
