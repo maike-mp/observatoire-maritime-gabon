@@ -319,7 +319,11 @@ async function queryGfwDataset(
 }
 
 async function fetchGlobalFishingWatchGabon() {
-  const token = (process.env.GFW_API_TOKEN || "").trim();
+  // Nettoyage robuste : retire guillemets éventuels, préfixe "Bearer " et espaces/sauts de ligne collés dans Vercel
+  const token = (process.env.GFW_API_TOKEN || "")
+    .replace(/^['"`\s]+|['"`\s]+$/g, "")
+    .replace(/^Bearer\s+/i, "")
+    .replace(/\s+/g, "");
   const endDt = new Date();
   const startDt = new Date(endDt.getTime() - 30 * 24 * 60 * 60 * 1000); // 30 derniers jours
   const startDate = startDt.toISOString().slice(0, 10);
