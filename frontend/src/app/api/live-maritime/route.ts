@@ -44,6 +44,10 @@ export interface LiveGfwVessel {
   lon: number;
   last_seen_utc: string;
   data_source: string;
+  mpa_ids: string[];
+  in_mpa: boolean;
+  rfmo_list: string[];
+  protected_seas: string[];
 }
 
 const ISO3_TO_COUNTRY: Record<string, string> = {
@@ -340,6 +344,9 @@ async function fetchGlobalFishingWatchGabon() {
       total_fishing_30d: 0,
       unique_vessels_count: 0,
       mean_port_visit_hours: 0,
+      vessels_in_mpa_count: 0,
+      fishing_in_mpa_count: 0,
+      flag_breakdown: [] as { flag: string; count: number; share_pct: number }[],
       latest_event_utc: null,
       detail:
         "Token GFW_API_TOKEN absent de l'environnement serveur. Ajoutez GFW_API_TOKEN dans Vercel (Settings > Environment Variables) pour activer Global Fishing Watch Satellite AIS.",
@@ -392,9 +399,19 @@ async function fetchGlobalFishingWatchGabon() {
       const vesselName = (v?.name || "").trim() || `NAVIRE MMSI ${mmsi}`;
       const vesselType = classifyGfwVessel("port_visit", v?.type || "", vesselName, portId);
 
+      const mpaIds: string[] = Array.isArray(entry?.regions?.mpa)
+        ? entry.regions.mpa.map(String)
+        : [];
+      const rfmoList: string[] = Array.isArray(entry?.regions?.rfmo)
+        ? entry.regions.rfmo.map(String)
+        : [];
+      const protectedSeas: string[] = Array.isArray(entry?.regions?.protectedseas)
+        ? entry.regions.protectedseas.map(String)
+        : [];
+
       vesselMap.set(mmsi, {
         mmsi,
-        imo: "Registre GFW",
+        imo: "Cliquer pour charger",
         vessel_id_gfw: String(v?.id || ""),
         vessel_name: vesselName,
         flag: formatFlag(v?.flag),
@@ -431,6 +448,10 @@ async function fetchGlobalFishingWatchGabon() {
         lon: Number(lon.toFixed(5)),
         last_seen_utc: entry?.end || entry?.start || "",
         data_source: "Global Fishing Watch Satellite AIS v3 (Port Visits)",
+        mpa_ids: mpaIds,
+        in_mpa: mpaIds.length > 0,
+        rfmo_list: rfmoList,
+        protected_seas: protectedSeas,
       });
     }
 
@@ -451,10 +472,19 @@ async function fetchGlobalFishingWatchGabon() {
       const hub: "Owendo" | "Port-Gentil" = lat >= -0.15 ? "Owendo" : "Port-Gentil";
       const vesselName = (v?.name || "").trim() || `NAVIRE MMSI ${mmsi}`;
       const vesselType = classifyGfwVessel("loitering", v?.type || "", vesselName, "");
+      const mpaIds: string[] = Array.isArray(entry?.regions?.mpa)
+        ? entry.regions.mpa.map(String)
+        : [];
+      const rfmoList: string[] = Array.isArray(entry?.regions?.rfmo)
+        ? entry.regions.rfmo.map(String)
+        : [];
+      const protectedSeas: string[] = Array.isArray(entry?.regions?.protectedseas)
+        ? entry.regions.protectedseas.map(String)
+        : [];
 
       vesselMap.set(mmsi, {
         mmsi,
-        imo: "Registre GFW",
+        imo: "Cliquer pour charger",
         vessel_id_gfw: String(v?.id || ""),
         vessel_name: vesselName,
         flag: formatFlag(v?.flag),
@@ -491,6 +521,10 @@ async function fetchGlobalFishingWatchGabon() {
         lon: Number(lon.toFixed(5)),
         last_seen_utc: entry?.end || entry?.start || "",
         data_source: "Global Fishing Watch Satellite AIS v3 (Loitering)",
+        mpa_ids: mpaIds,
+        in_mpa: mpaIds.length > 0,
+        rfmo_list: rfmoList,
+        protected_seas: protectedSeas,
       });
     }
 
@@ -510,10 +544,19 @@ async function fetchGlobalFishingWatchGabon() {
 
       const hub: "Owendo" | "Port-Gentil" = lat >= -0.15 ? "Owendo" : "Port-Gentil";
       const vesselName = (v?.name || "").trim() || `NAVIRE MMSI ${mmsi}`;
+      const mpaIds: string[] = Array.isArray(entry?.regions?.mpa)
+        ? entry.regions.mpa.map(String)
+        : [];
+      const rfmoList: string[] = Array.isArray(entry?.regions?.rfmo)
+        ? entry.regions.rfmo.map(String)
+        : [];
+      const protectedSeas: string[] = Array.isArray(entry?.regions?.protectedseas)
+        ? entry.regions.protectedseas.map(String)
+        : [];
 
       vesselMap.set(mmsi, {
         mmsi,
-        imo: "Registre GFW",
+        imo: "Cliquer pour charger",
         vessel_id_gfw: String(v?.id || ""),
         vessel_name: vesselName,
         flag: formatFlag(v?.flag),
@@ -550,6 +593,10 @@ async function fetchGlobalFishingWatchGabon() {
         lon: Number(lon.toFixed(5)),
         last_seen_utc: entry?.end || entry?.start || "",
         data_source: "Global Fishing Watch Satellite AIS v3 (Fishing)",
+        mpa_ids: mpaIds,
+        in_mpa: mpaIds.length > 0,
+        rfmo_list: rfmoList,
+        protected_seas: protectedSeas,
       });
     }
 
@@ -565,6 +612,25 @@ async function fetchGlobalFishingWatchGabon() {
           )
         : 0;
 
+    // Répartition réelle des pavillons et surveillance des Aires Marines Protégées (AMP)
+    const flagCounts = new Map<string, number>();
+    let vesselsInMpaCount = 0;
+    let fishingInMpaCount = 0;
+    for (const v of vessels) {
+      flagCounts.set(v.flag, (flagCounts.get(v.flag) || 0) + 1);
+      if (v.in_mpa) {
+        vesselsInMpaCount += 1;
+        if (v.event_type === "fishing") fishingInMpaCount += 1;
+      }
+    }
+    const flagBreakdown = Array.from(flagCounts.entries())
+      .map(([flag, count]) => ({
+        flag,
+        count,
+        share_pct: vessels.length > 0 ? Number(((count / vessels.length) * 100).toFixed(1)) : 0,
+      }))
+      .sort((a, b) => b.count - a.count);
+
     return {
       connected: true,
       api_key_configured: true,
@@ -575,6 +641,9 @@ async function fetchGlobalFishingWatchGabon() {
       total_fishing_30d: Number(fishingRes?.total || 0),
       unique_vessels_count: vessels.length,
       mean_port_visit_hours: meanPortVisitHours,
+      vessels_in_mpa_count: vesselsInMpaCount,
+      fishing_in_mpa_count: fishingInMpaCount,
+      flag_breakdown: flagBreakdown,
       latest_event_utc: latestEventUtc,
       detail: `Connecté à Global Fishing Watch API v3 (Satellite AIS) : ${vessels.length} navires uniques réels observés sur la ZEE du Gabon (${Number(portVisitsRes?.total || 0)} escales portuaires, ${Number(loiteringRes?.total || 0)} stationnements offshore et ${Number(fishingRes?.total || 0)} événements de pêche sur 30 jours).`,
       vessels,
@@ -590,6 +659,9 @@ async function fetchGlobalFishingWatchGabon() {
       total_fishing_30d: 0,
       unique_vessels_count: 0,
       mean_port_visit_hours: 0,
+      vessels_in_mpa_count: 0,
+      fishing_in_mpa_count: 0,
+      flag_breakdown: [] as { flag: string; count: number; share_pct: number }[],
       latest_event_utc: null,
       detail: `Erreur temporaire Global Fishing Watch API v3 : ${err?.message || err}`,
       vessels: [] as LiveGfwVessel[],
@@ -694,6 +766,9 @@ export async function GET(request: NextRequest) {
         total_fishing_30d: gfw.total_fishing_30d,
         unique_vessels_count: gfw.unique_vessels_count,
         mean_port_visit_hours: gfw.mean_port_visit_hours,
+        vessels_in_mpa_count: gfw.vessels_in_mpa_count,
+        fishing_in_mpa_count: gfw.fishing_in_mpa_count,
+        flag_breakdown: gfw.flag_breakdown,
         latest_event_utc: gfw.latest_event_utc,
         detail: gfw.detail,
         bounding_box: "ZEE Gabon [-3.9°S..1.3°N, 8.0°E..10.2°E]",

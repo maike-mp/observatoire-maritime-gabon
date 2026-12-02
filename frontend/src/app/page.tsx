@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import fallbackData from "../data/maritime_dashboard_payload.json";
 import type { VesselRecord, TerminalRecord } from "../components/MaritimeRadarMap";
@@ -109,9 +109,16 @@ export default function MaritimeObservatoryPage() {
   // Filtres Carte Radar AIS
   const [focusHub, setFocusHub] = useState<"ALL" | "Owendo" | "Port-Gentil">("ALL");
   const [vesselTypeFilter, setVesselTypeFilter] = useState<string>("ALL");
+  const [flagFilter, setFlagFilter] = useState<string>("ALL");
+  const [onlyMpaFilter, setOnlyMpaFilter] = useState<boolean>(false);
   const [showCorridors, setShowCorridors] = useState<boolean>(true);
   const [selectedVessel, setSelectedVessel] = useState<VesselRecord | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
+
+  // Identité maritime officielle GFW v3 chargée à la demande au clic sur un navire
+  const [vesselIdentity, setVesselIdentity] = useState<any>(null);
+  const [loadingIdentity, setLoadingIdentity] = useState<boolean>(false);
+  const identityCacheRef = useRef<Map<string, any>>(new Map());
 
   // Paramètres du Simulateur Macro-Économique & Portuaire
   const [mnShockPct, setMnShockPct] = useState<number>(12);
@@ -236,19 +243,61 @@ export default function MaritimeObservatoryPage() {
     };
   }, [livePollingEnabled, pollIntervalSec]);
 
+  useEffect(() => {
+    const vid = selectedVessel?.vessel_id_gfw;
+    if (!vid) {
+      setVesselIdentity(null);
+      setLoadingIdentity(false);
+      return;
+    }
+    const cached = identityCacheRef.current.get(vid);
+    if (cached) {
+      setVesselIdentity(cached);
+      setLoadingIdentity(false);
+      return;
+    }
+    let active = true;
+    setLoadingIdentity(true);
+    setVesselIdentity(null);
+    fetch(`/api/gfw-vessel?id=${encodeURIComponent(vid)}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active) return;
+        if (data?.ok) {
+          identityCacheRef.current.set(vid, data);
+          setVesselIdentity(data);
+        } else {
+          setVesselIdentity(null);
+        }
+      })
+      .catch(() => {
+        if (active) setVesselIdentity(null);
+      })
+      .finally(() => {
+        if (active) setLoadingIdentity(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedVessel?.vessel_id_gfw]);
+
   const filteredVessels = useMemo(() => {
     return allVessels.filter((v) => {
       const matchHub = focusHub === "ALL" || v.hub === focusHub;
       const matchType = vesselTypeFilter === "ALL" || v.vessel_type === vesselTypeFilter;
+      const matchFlag = flagFilter === "ALL" || v.flag === flagFilter;
+      const matchMpa = !onlyMpaFilter || Boolean(v.in_mpa);
       const matchQuery =
         !searchQuery.trim() ||
         v.vessel_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         v.mmsi.includes(searchQuery) ||
+        v.flag.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (v.port_name_gfw || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
         v.cargo_subtype.toLowerCase().includes(searchQuery.toLowerCase()) ||
         v.destination.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchHub && matchType && matchQuery;
+      return matchHub && matchType && matchFlag && matchMpa && matchQuery;
     });
-  }, [allVessels, focusHub, vesselTypeFilter, searchQuery]);
+  }, [allVessels, focusHub, vesselTypeFilter, flagFilter, onlyMpaFilter, searchQuery]);
 
   const liveSimulation = useMemo(() => {
     const econ = dashboard.econometric_model;
@@ -1100,11 +1149,104 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80">
+                        <span className="text-slate-400">Aire Marine Protégée :</span>
+                        <span
+                          className={`text-[11px] font-bold px-2 py-0.5 rounded ${
+                            selectedVessel.in_mpa
+                              ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                              : "bg-slate-800 text-slate-300"
+                          }`}
+                        >
+                          {selectedVessel.in_mpa
+                            ? `Zone AMP (WDPA #${(selectedVessel.mpa_ids || [])[0]})`
+                            : "Hors AMP (ZEE Gabon)"}
+                        </span>
+                      </div>
+                      {selectedVessel.rfmo_list && selectedVessel.rfmo_list.length > 0 && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-slate-400">Régions RFMO :</span>
+                          <span className="text-[10px] font-mono text-sky-300 text-right">
+                            {selectedVessel.rfmo_list.slice(0, 4).join(" • ")}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80">
                         <span className="text-slate-400">Source vérifiée :</span>
                         <span className="text-[11px] font-semibold text-emerald-300 text-right">
                           {selectedVessel.data_source || "Global Fishing Watch API v3"}
                         </span>
                       </div>
+                    </div>
+
+                    {/* Identité Maritime Officielle à la demande (GFW v3 Vessel Identity Registry) */}
+                    <div className={`border border-emerald-500/35 rounded-xl p-3.5 space-y-2 text-xs ${bgSubCard}`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-emerald-300">
+                          Registre Maritime Officiel (GFW v3)
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400">
+                          {loadingIdentity ? "Chargement..." : "Vérifié"}
+                        </span>
+                      </div>
+                      {loadingIdentity ? (
+                        <div className="py-2 text-[11px] text-slate-400">
+                          Interrogation du registre Global Fishing Watch pour {selectedVessel.vessel_name}...
+                        </div>
+                      ) : vesselIdentity ? (
+                        <div className="space-y-1.5">
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                              <div className="text-[10px] text-slate-400">Numéro IMO</div>
+                              <div className="font-mono font-bold text-white">
+                                {vesselIdentity.imo || "Non attribué"}
+                              </div>
+                            </div>
+                            <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                              <div className="text-[10px] text-slate-400">Indicatif Radio</div>
+                              <div className="font-mono font-bold text-sky-300">
+                                {vesselIdentity.callsign || "N/A"}
+                              </div>
+                            </div>
+                            <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                              <div className="text-[10px] text-slate-400">Longueur / Jauge</div>
+                              <div className="font-mono font-bold text-amber-300">
+                                {vesselIdentity.length_m ? `${vesselIdentity.length_m} m` : "--"} •{" "}
+                                {vesselIdentity.tonnage_gt ? `${vesselIdentity.tonnage_gt} GT` : "--"}
+                              </div>
+                            </div>
+                            <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                              <div className="text-[10px] text-slate-400">Puissance / V.Max</div>
+                              <div className="font-mono font-bold text-emerald-300">
+                                {vesselIdentity.engine_power_kw
+                                  ? `${vesselIdentity.engine_power_kw.toLocaleString("fr-FR")} kW`
+                                  : "--"}{" "}
+                                {vesselIdentity.max_speed_kn ? `• ${vesselIdentity.max_speed_kn} kn` : ""}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between pt-1 text-[11px]">
+                            <span className="text-slate-400">Classe détectée :</span>
+                            <span className="font-semibold text-white text-right">
+                              {vesselIdentity.vessel_class_label}
+                              {vesselIdentity.vessel_class_confidence_pct
+                                ? ` (${vesselIdentity.vessel_class_confidence_pct} %)`
+                                : ""}
+                            </span>
+                          </div>
+                          {vesselIdentity.owners && vesselIdentity.owners.length > 0 && (
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="text-slate-400">Armateur registre :</span>
+                              <span className="font-semibold text-amber-300 text-right max-w-[200px] truncate">
+                                {vesselIdentity.owners[0]}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="text-[11px] text-slate-400">
+                          Aucune fiche complémentaire publiée pour cet identifiant.
+                        </div>
+                      )}
                     </div>
 
                     {/* Synthèse Satellite 30 jours + Météo Marine Direct */}
@@ -1248,7 +1390,7 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                 <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
                   <span>
                     {allVessels.length > 0
-                      ? "Cliquez sur un navire AIS pour l'inspecter"
+                      ? "Cliquez sur un navire AIS pour charger son registre IMO"
                       : "Infrastructure portuaire active (0 navire fictif)"}
                   </span>
                   <button
@@ -1261,6 +1403,136 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                 </div>
               </div>
             </div>
+
+            {/* Panneau Analytique Global Fishing Watch : Pavillons Réels & Aires Marines Protégées (AMP Gabon) */}
+            {dashboard?.live_telemetry?.gfw_satellite_ais?.connected && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                {/* Répartition Réelle par Pavillon */}
+                <div className={`lg:col-span-7 border rounded-xl p-5 space-y-3.5 ${bgCard}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-white">
+                        Répartition Réelle par Pavillon — ZEE &amp; Ports du Gabon (30 jours)
+                      </h3>
+                      <p className="text-[11px] text-slate-400">
+                        Cliquez sur un pavillon pour filtrer directement les navires sur la carte
+                        (données consolidées Satellite AIS J-3).
+                      </p>
+                    </div>
+                    {flagFilter !== "ALL" && (
+                      <button
+                        type="button"
+                        onClick={() => setFlagFilter("ALL")}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-400 text-slate-950"
+                      >
+                        Réinitialiser ({flagFilter})
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {(dashboard.live_telemetry.gfw_satellite_ais.flag_breakdown || [])
+                      .slice(0, 10)
+                      .map((item: { flag: string; count: number; share_pct: number }) => {
+                        const isSelectedFlag = flagFilter === item.flag;
+                        return (
+                          <button
+                            key={item.flag}
+                            type="button"
+                            onClick={() =>
+                              setFlagFilter(isSelectedFlag ? "ALL" : item.flag)
+                            }
+                            className={`text-left p-2.5 rounded-xl border transition ${
+                              isSelectedFlag
+                                ? "bg-sky-500/20 border-sky-400"
+                                : `${bgSubCard} hover:border-slate-700`
+                            }`}
+                          >
+                            <div className="flex items-center justify-between text-xs mb-1.5">
+                              <span className="font-semibold text-white truncate">
+                                {item.flag}
+                              </span>
+                              <span className="font-mono text-[11px] text-emerald-300 font-bold">
+                                {item.count} ({item.share_pct} %)
+                              </span>
+                            </div>
+                            <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-gradient-to-r from-emerald-400 to-sky-400 rounded-full"
+                                style={{ width: `${Math.min(100, Math.max(8, item.share_pct * 2.5))}%` }}
+                              />
+                            </div>
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+
+                {/* Souveraineté Halieutique & Aires Marines Protégées (AMP Gabon) */}
+                <div className={`lg:col-span-5 border border-amber-500/30 rounded-xl p-5 flex flex-col justify-between space-y-4 ${bgCard}`}>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        Souveraineté &amp; Biodiversité Marine
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        {dashboard.live_telemetry.gfw_satellite_ais.date_range}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-bold text-white">
+                      Surveillance des Aires Marines Protégées (AMP Gabon — 26 % de la ZEE)
+                    </h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      Chaque position satellite est croisée automatiquement avec le registre mondial
+                      des Aires Marines Protégées (WDPA) et les zones RFMO (ICCAT, CECAF, COREP).
+                    </p>
+
+                    <div className="grid grid-cols-2 gap-2.5 pt-1">
+                      <div className={`border rounded-xl p-3 ${bgSubCard}`}>
+                        <div className="text-[10px] text-slate-400">Navires en zone AMP</div>
+                        <div className="text-xl font-bold font-mono text-amber-300 mt-0.5">
+                          {dashboard.live_telemetry.gfw_satellite_ais.vessels_in_mpa_count ?? 0}
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          sur {allVessels.length} navires uniques
+                        </div>
+                      </div>
+                      <div className={`border rounded-xl p-3 ${bgSubCard}`}>
+                        <div className="text-[10px] text-slate-400">Pêche en zone AMP</div>
+                        <div className="text-xl font-bold font-mono text-rose-400 mt-0.5">
+                          {dashboard.live_telemetry.gfw_satellite_ais.fishing_in_mpa_count ?? 0}
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          Durée escale moy. :{" "}
+                          {dashboard.live_telemetry.gfw_satellite_ais.mean_port_visit_hours ?? 0} h
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 pt-2 border-t border-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => setOnlyMpaFilter(!onlyMpaFilter)}
+                      className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition border ${
+                        onlyMpaFilter
+                          ? "bg-amber-400 text-slate-950 border-amber-300"
+                          : "bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25"
+                      }`}
+                    >
+                      {onlyMpaFilter
+                        ? "Filtre AMP actif — Afficher toute la ZEE Gabon"
+                        : "Filtrer uniquement les navires en zone AMP"}
+                    </button>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">
+                      Précision méthodologique : les données Satellite AIS Global Fishing Watch v3
+                      sont consolidées à J-3 (~72 h). Les cours Brent, change USD/XAF et houle
+                      Open-Meteo sont actualisés en temps réel.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

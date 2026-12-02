@@ -7,6 +7,7 @@ import "leaflet/dist/leaflet.css";
 export interface VesselRecord {
   mmsi: string;
   imo: string;
+  vessel_id_gfw?: string;
   vessel_name: string;
   flag: string;
   vessel_type: string;
@@ -42,6 +43,10 @@ export interface VesselRecord {
   event_end_utc?: string;
   at_dock?: boolean;
   confidence?: string;
+  mpa_ids?: string[];
+  in_mpa?: boolean;
+  rfmo_list?: string[];
+  protected_seas?: string[];
 }
 
 export interface TerminalRecord {
@@ -476,8 +481,32 @@ export default function MaritimeRadarMap({
       }).addTo(group);
     }
 
+    // Dé-empilage visuel déterministe en éventail quand plusieurs navires GFW partagent le même centroïde de quai
+    const coordGroups = new Map<string, VesselRecord[]>();
+    vessels.forEach((v) => {
+      const key = `${v.lat.toFixed(4)}_${v.lon.toFixed(4)}`;
+      const arr = coordGroups.get(key) || [];
+      arr.push(v);
+      coordGroups.set(key, arr);
+    });
+
     // Marqueurs circulaires lumineux et profilés des navires AIS
     vessels.forEach((vessel) => {
+      const key = `${vessel.lat.toFixed(4)}_${vessel.lon.toFixed(4)}`;
+      const peers = coordGroups.get(key) || [vessel];
+      let displayLat = vessel.lat;
+      let displayLon = vessel.lon;
+      if (peers.length > 1) {
+        const idx = peers.findIndex((p) => p.mmsi === vessel.mmsi);
+        const ring = Math.floor(idx / 8);
+        const posInRing = idx % 8;
+        const countInRing = Math.min(8, peers.length - ring * 8);
+        const angle = (2 * Math.PI * posInRing) / Math.max(1, countInRing) + ring * 0.4;
+        const radiusDeg = 0.0022 * (1 + ring * 0.85);
+        displayLat = vessel.lat + radiusDeg * Math.sin(angle);
+        displayLon = vessel.lon + radiusDeg * Math.cos(angle);
+      }
+
       const colorCfg = VESSEL_COLORS[vessel.vessel_type] || {
         hex: "#38bdf8",
         short: vessel.vessel_type,
@@ -516,7 +545,7 @@ export default function MaritimeRadarMap({
         iconAnchor: [size / 2, size / 2],
       });
 
-      const marker = L.marker([vessel.lat, vessel.lon], { icon: customIcon });
+      const marker = L.marker([displayLat, displayLon], { icon: customIcon });
       marker.on("click", () => {
         onSelectVesselRef.current(vessel);
       });
@@ -531,13 +560,19 @@ export default function MaritimeRadarMap({
           })
         : "Récent";
 
+      const mpaTag = vessel.in_mpa
+        ? `<div style="color:#fbbf24;font-weight:700;">Zone Aire Marine Protégée (AMP WDPA #${(vessel.mpa_ids || [])[0]})</div>`
+        : "";
+
       marker.bindTooltip(
         `<div style="font-size:11.5px;line-height:1.45;">
           <div style="font-weight:700;color:${colorCfg.hex};">${vessel.vessel_name} (${vessel.flag})</div>
           <div>Statut : <b>${vessel.status_ais}</b></div>
           <div>MMSI : <b>${vessel.mmsi}</b> | Port / Zone : <b>${vessel.port_name_gfw || vessel.hub}</b></div>
           <div>Durée mesurée : <b>${vessel.duration_hours ?? 0} h</b> | Côte : <b>${vessel.distance_from_shore_km ?? 0} km</b></div>
+          <div>GPS brut : <b>${vessel.lat.toFixed(4)}°, ${vessel.lon.toFixed(4)}°</b></div>
           <div>Dernière obs. : <b>${obsDate}</b></div>
+          ${mpaTag}
           <div style="color:#34d399;font-size:10px;margin-top:2px;">Source : ${vessel.data_source || "Global Fishing Watch Satellite AIS v3"}</div>
         </div>`,
         { direction: "top", offset: [0, -12] }
