@@ -34,6 +34,14 @@ export interface VesselRecord {
   lon: number;
   last_seen_utc?: string;
   data_source?: string;
+  event_type?: "port_visit" | "loitering" | "fishing";
+  port_name_gfw?: string;
+  duration_hours?: number;
+  distance_from_shore_km?: number;
+  event_start_utc?: string;
+  event_end_utc?: string;
+  at_dock?: boolean;
+  confidence?: string;
 }
 
 export interface TerminalRecord {
@@ -119,6 +127,11 @@ const VESSEL_COLORS: Record<string, { hex: string; badge: string; short: string 
     hex: "#a855f7",
     badge: "bg-purple-500/20 text-purple-300 border-purple-500/40",
     short: "Centrale Karpowership (SEEG)",
+  },
+  "Navire de Pêche (Satellite AIS)": {
+    hex: "#06b6d4",
+    badge: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
+    short: "Pêche Industrielle (ZEE)",
   },
 };
 
@@ -508,15 +521,24 @@ export default function MaritimeRadarMap({
         onSelectVesselRef.current(vessel);
       });
 
+      const obsDate = vessel.last_seen_utc
+        ? new Date(vessel.last_seen_utc).toLocaleString("fr-FR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "Récent";
+
       marker.bindTooltip(
         `<div style="font-size:11.5px;line-height:1.45;">
           <div style="font-weight:700;color:${colorCfg.hex};">${vessel.vessel_name} (${vessel.flag})</div>
-          <div>Zone : <b>${vessel.hub}</b> | ${vessel.status_ais}</div>
-          <div>MMSI : <b>${vessel.mmsi}</b> | IMO : <b>${vessel.imo}</b></div>
-          <div>Vitesse : <b>${vessel.speed_knots} kn</b> | Cap : <b>${vessel.heading_deg}°</b></div>
-          <div>Tirant d'eau AIS : <b>${vessel.draft_departure_m > 0 ? `${vessel.draft_departure_m} m` : "Non transmis"}</b></div>
-          <div>Destination : <b>${vessel.destination}</b></div>
-          <div style="color:#34d399;font-size:10px;margin-top:2px;">Source : ${vessel.data_source || "AISStream.io Temps Réel"}</div>
+          <div>Statut : <b>${vessel.status_ais}</b></div>
+          <div>MMSI : <b>${vessel.mmsi}</b> | Port / Zone : <b>${vessel.port_name_gfw || vessel.hub}</b></div>
+          <div>Durée mesurée : <b>${vessel.duration_hours ?? 0} h</b> | Côte : <b>${vessel.distance_from_shore_km ?? 0} km</b></div>
+          <div>Dernière obs. : <b>${obsDate}</b></div>
+          <div style="color:#34d399;font-size:10px;margin-top:2px;">Source : ${vessel.data_source || "Global Fishing Watch Satellite AIS v3"}</div>
         </div>`,
         { direction: "top", offset: [0, -12] }
       );

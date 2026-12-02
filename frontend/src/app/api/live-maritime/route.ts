@@ -1,23 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
-import WebSocket from "ws";
 import basePayload from "../../../data/maritime_dashboard_payload.json";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 15;
 
-interface LiveVessel {
+export interface LiveGfwVessel {
   mmsi: string;
   imo: string;
+  vessel_id_gfw: string;
   vessel_name: string;
   flag: string;
   vessel_type: string;
+  event_type: "port_visit" | "loitering" | "fishing";
   status_ais: string;
   hub: "Owendo" | "Port-Gentil";
   terminal_id: string;
+  port_name_gfw: string;
   cargo_subtype: string;
   destination: string;
   destination_region: string;
+  at_dock: boolean;
+  confidence: string;
+  event_start_utc: string;
+  event_end_utc: string;
+  duration_hours: number;
+  distance_from_shore_km: number;
   length_m: number;
   beam_m: number;
   dwt_tonnes: number;
@@ -38,111 +46,134 @@ interface LiveVessel {
   data_source: string;
 }
 
-const MID_TO_FLAG: Record<string, string> = {
-  "627": "Gabon",
-  "636": "Liberia",
-  "538": "Marshall Islands",
-  "351": "Panama",
-  "352": "Panama",
-  "353": "Panama",
-  "354": "Panama",
-  "355": "Panama",
-  "356": "Panama",
-  "357": "Panama",
-  "370": "Panama",
-  "371": "Panama",
-  "372": "Panama",
-  "563": "Singapour",
-  "564": "Singapour",
-  "565": "Singapour",
-  "566": "Singapour",
-  "248": "Malte",
-  "249": "Malte",
-  "256": "Malte",
-  "311": "Bahamas",
-  "477": "Hong Kong (Chine)",
-  "412": "Chine",
-  "413": "Chine",
-  "226": "France",
-  "227": "France",
-  "228": "France",
-  "209": "Chypre",
-  "210": "Chypre",
-  "212": "Chypre",
-  "244": "Pays-Bas",
-  "245": "Pays-Bas",
-  "246": "Pays-Bas",
-  "257": "Norvège",
-  "258": "Norvège",
-  "259": "Norvège",
-  "657": "Nigeria",
-  "613": "Cameroun",
-  "615": "Congo",
-  "271": "Turquie",
+const ISO3_TO_COUNTRY: Record<string, string> = {
+  GAB: "Gabon",
+  LBR: "Liberia",
+  PAN: "Panama",
+  MHL: "Îles Marshall",
+  VCT: "Saint-Vincent-et-les-Grenadines",
+  SGP: "Singapour",
+  MLT: "Malte",
+  BHS: "Bahamas",
+  HKG: "Hong Kong (Chine)",
+  CHN: "Chine",
+  FRA: "France",
+  ESP: "Espagne",
+  PRT: "Portugal",
+  CYP: "Chypre",
+  NLD: "Pays-Bas",
+  NOR: "Norvège",
+  NGA: "Nigeria",
+  CMR: "Cameroun",
+  COG: "Congo",
+  TUR: "Turquie",
+  GRC: "Grèce",
+  ITA: "Italie",
+  DEU: "Allemagne",
+  GBR: "Royaume-Uni",
+  USA: "États-Unis",
+  KOR: "Corée du Sud",
+  JPN: "Japon",
+  IND: "Inde",
+  ZAF: "Afrique du Sud",
+  GHA: "Ghana",
+  SEN: "Sénégal",
+  CIV: "Côte d'Ivoire",
+  AGO: "Angola",
+  GNQ: "Guinée Équatoriale",
+  STP: "São Tomé-et-Príncipe",
+  ATG: "Antigua-et-Barbuda",
+  KNA: "Saint-Christophe-et-Niévès",
+  BLZ: "Belize",
+  COM: "Comores",
+  TGO: "Togo",
+  BEN: "Bénin",
+  BRB: "Barbade",
+  LUX: "Luxembourg",
+  BEL: "Belgique",
+  DNK: "Danemark",
+  SWE: "Suède",
+  CHE: "Suisse",
+  RUS: "Russie",
 };
 
-function inferFlagFromMmsi(mmsi: string): string {
-  if (mmsi.length >= 3) {
-    return MID_TO_FLAG[mmsi.slice(0, 3)] || `Pavillon ITU (${mmsi.slice(0, 3)})`;
-  }
-  return "Non renseigné";
+function formatFlag(iso3?: string | null): string {
+  if (!iso3) return "Non renseigné";
+  const code = iso3.toUpperCase().trim();
+  return ISO3_TO_COUNTRY[code] || code;
 }
 
-function inferVesselType(aisCode: number, name: string): string {
-  const upper = (name || "").toUpperCase();
+function classifyGfwVessel(
+  eventType: "port_visit" | "loitering" | "fishing",
+  gfwType: string,
+  name: string,
+  portId: string
+): string {
+  const upperName = (name || "").toUpperCase();
+  const upperType = (gfwType || "").toUpperCase();
+  const lowerPort = (portId || "").toLowerCase();
+
   if (
-    upper.includes("KPS") ||
-    upper.includes("POWERSHIP") ||
-    upper.includes("SULTAN") ||
-    upper.includes("KORAY")
+    upperName.includes("KPS") ||
+    upperName.includes("POWERSHIP") ||
+    upperName.includes("SULTAN") ||
+    upperName.includes("KORAY")
   ) {
     return "Centrale Flottante (Powership Karpowership)";
   }
-  if ((aisCode >= 80 && aisCode <= 89) || upper.includes("TANKER") || upper.includes("LNG")) {
-    return "Pétrolier (Crude Oil Tanker)";
+  if (eventType === "fishing" || upperType === "FISHING") {
+    return "Navire de Pêche (Satellite AIS)";
   }
   if (
-    upper.includes("CMA CGM") ||
-    upper.includes("MSC ") ||
-    upper.includes("MAERSK") ||
-    upper.includes("CONTAINER")
+    eventType === "loitering" ||
+    upperType === "SUPPORT" ||
+    upperName.includes("BOURBON") ||
+    upperName.includes("SURF") ||
+    upperName.includes("PESCHAUD") ||
+    upperName.includes("FCS ") ||
+    upperName.includes("TUG") ||
+    upperName.includes("SUPPLY")
+  ) {
+    return "Ravitailleur Offshore (PSV/AHTS)";
+  }
+  if (
+    upperName.includes("CMA CGM") ||
+    upperName.includes("MSC ") ||
+    upperName.includes("MAERSK") ||
+    upperName.includes("CONTSHIP") ||
+    upperName.includes("EXPRESS")
   ) {
     return "Porte-conteneurs (Container Ship)";
   }
-  if ((aisCode >= 30 && aisCode <= 59) || upper.includes("BOURBON") || upper.includes("TUG")) {
-    return "Ravitailleur Offshore (PSV/AHTS)";
+  if (
+    upperType === "CARRIER" ||
+    upperName.includes("TANKER") ||
+    upperName.includes("MT ") ||
+    upperName.includes("LNG") ||
+    upperName.includes("LPG") ||
+    upperName.includes("OIL") ||
+    lowerPort.includes("caplopez")
+  ) {
+    return "Pétrolier (Crude Oil Tanker)";
   }
-  if (aisCode >= 70 && aisCode <= 79) {
-    return "Minéralier (Bulk Carrier)";
-  }
-  return "Navire Marchand (AIS)";
+  return "Minéralier (Bulk Carrier)";
 }
 
-function inferNavStatus(navCode: number | undefined, sog: number): string {
-  if (navCode === 5 || sog < 0.2) return "À quai / Amarré";
-  if (navCode === 1 || sog < 1.0) return "Au mouillage (Rade)";
-  return "En route (Navigation AIS)";
-}
+// Cache serveur (données 100 % réelles issues des API officielles)
+let COMBINED_CACHE: { ts: number; data: any } | null = null;
+const CACHE_TTL_MS = 120 * 1000; // 2 minutes (évite le rate-limit GFW/Yahoo tout en restant frais)
 
-// Cache mémoire côté serveur (uniquement des données réelles reçues des API)
-const LIVE_VESSEL_CACHE = new Map<string, { vessel: LiveVessel; ts: number }>();
-const VESSEL_TTL_MS = 45 * 60 * 1000; // 45 minutes
-
-let MARKET_CACHE: { ts: number; data: any } | null = null;
-const MARKET_TTL_MS = 45 * 1000; // 45 secondes
-
-let LAST_AIS_PROBE: {
-  ts: number;
-  status: string;
-  connected: boolean;
-  messagesCount: number;
-  detail: string;
-} = {
-  ts: 0,
-  status: "idle",
-  connected: false,
-  messagesCount: 0,
-  detail: "Initialisation de la sonde AISStream.io",
+const GABON_EEZ_POLYGON = {
+  type: "Polygon",
+  coordinates: [
+    [
+      [8.0, -3.9],
+      [10.2, -3.9],
+      [10.2, 1.3],
+      [8.0, 1.3],
+      [8.0, -3.9],
+    ],
+  ],
 };
 
 async function fetchLiveBrent() {
@@ -152,7 +183,7 @@ async function fetchLiveBrent() {
       {
         headers: { "User-Agent": "Mozilla/5.0 (ObservatoireNumeriqueGabon/2.0)" },
         cache: "no-store",
-        signal: AbortSignal.timeout(4500),
+        signal: AbortSignal.timeout(5000),
       }
     );
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -189,7 +220,7 @@ async function fetchLiveFx() {
   try {
     const res = await fetch("https://open.er-api.com/v6/latest/USD", {
       cache: "no-store",
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
@@ -220,7 +251,7 @@ async function fetchLiveMarinePoint(lat: number, lon: number, label: string) {
     const url = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,swell_wave_height,wave_period,wind_wave_height,sea_surface_temperature`;
     const res = await fetch(url, {
       cache: "no-store",
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
@@ -255,247 +286,332 @@ async function fetchLiveMarinePoint(lat: number, lon: number, label: string) {
   }
 }
 
-async function probeAisStreamGabon(forceProbe: boolean) {
-  const apiKey = (process.env.AISSTREAM_API_KEY || "").trim();
-  const now = Date.now();
-
-  // Purger les navires expirés (> 45 min sans signal)
-  for (const [mmsi, entry] of Array.from(LIVE_VESSEL_CACHE.entries())) {
-    if (now - entry.ts > VESSEL_TTL_MS) {
-      LIVE_VESSEL_CACHE.delete(mmsi);
+async function queryGfwDataset(
+  token: string,
+  dataset: string,
+  startDate: string,
+  endDate: string,
+  limit: number
+) {
+  const res = await fetch(
+    `https://gateway.api.globalfishingwatch.org/v3/events?offset=0&limit=${limit}&sort=-start`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        datasets: [dataset],
+        startDate,
+        endDate,
+        geometry: GABON_EEZ_POLYGON,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(9000),
     }
+  );
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    throw new Error(`GFW ${dataset} HTTP ${res.status}: ${txt.slice(0, 120)}`);
   }
+  return await res.json();
+}
 
-  if (!apiKey) {
-    LAST_AIS_PROBE = {
-      ts: now,
-      status: "api_key_missing",
+async function fetchGlobalFishingWatchGabon() {
+  const token = (process.env.GFW_API_TOKEN || "").trim();
+  const endDt = new Date();
+  const startDt = new Date(endDt.getTime() - 30 * 24 * 60 * 60 * 1000); // 30 derniers jours
+  const startDate = startDt.toISOString().slice(0, 10);
+  const endDate = endDt.toISOString().slice(0, 10);
+
+  if (!token) {
+    return {
       connected: false,
-      messagesCount: 0,
+      api_key_configured: false,
+      status_code: "api_key_missing",
+      date_range: `${startDate} → ${endDate}`,
+      total_port_visits_30d: 0,
+      total_loitering_30d: 0,
+      total_fishing_30d: 0,
+      unique_vessels_count: 0,
+      mean_port_visit_hours: 0,
+      latest_event_utc: null,
       detail:
-        "Clé AISSTREAM_API_KEY absente de l'environnement serveur. Ajoutez AISSTREAM_API_KEY dans Vercel (Settings > Environment Variables) pour activer l'écoute AIS temps réel.",
+        "Token GFW_API_TOKEN absent de l'environnement serveur. Ajoutez GFW_API_TOKEN dans Vercel (Settings > Environment Variables) pour activer Global Fishing Watch Satellite AIS.",
+      vessels: [] as LiveGfwVessel[],
     };
-    return LAST_AIS_PROBE;
   }
 
-  // Éviter de relancer une sonde WebSocket plus d'une fois toutes les 25s sauf demande explicite
-  if (!forceProbe && now - LAST_AIS_PROBE.ts < 25000) {
-    return LAST_AIS_PROBE;
-  }
+  try {
+    const [portVisitsRes, loiteringRes, fishingRes] = await Promise.all([
+      queryGfwDataset(token, "public-global-port-visits-events:latest", startDate, endDate, 80),
+      queryGfwDataset(token, "public-global-loitering-events:latest", startDate, endDate, 25),
+      queryGfwDataset(token, "public-global-fishing-events:latest", startDate, endDate, 20),
+    ]);
 
-  return await new Promise<typeof LAST_AIS_PROBE>((resolve) => {
-    let settled = false;
-    let connected = false;
-    let messagesCount = 0;
+    const vesselMap = new Map<string, LiveGfwVessel>();
+    const portVisitDurations: number[] = [];
+    let latestEventUtc: string | null = null;
 
-    const finish = (status: string, detail: string) => {
-      if (settled) return;
-      settled = true;
-      LAST_AIS_PROBE = {
-        ts: Date.now(),
-        status,
-        connected,
-        messagesCount,
-        detail,
-      };
-      resolve(LAST_AIS_PROBE);
+    const trackLatest = (iso?: string) => {
+      if (!iso) return;
+      if (!latestEventUtc || iso > latestEventUtc) latestEventUtc = iso;
     };
 
-    let ws: WebSocket;
-    try {
-      ws = new WebSocket("wss://stream.aisstream.io/v0/stream", {
-        handshakeTimeout: 6000,
+    // 1. Escales Portuaires Réelles (Owendo, Libreville, Cap Lopez, Port-Gentil, Gamba, Mayumba)
+    for (const entry of portVisitsRes?.entries || []) {
+      const v = entry?.vessel || {};
+      const mmsi = String(v?.ssvid || "").trim();
+      const pv = entry?.port_visit || {};
+      const endAnch = pv?.endAnchorage || pv?.intermediateAnchorage || pv?.startAnchorage || {};
+      const lat = Number(endAnch?.lat ?? entry?.position?.lat);
+      const lon = Number(endAnch?.lon ?? entry?.position?.lon);
+      if (!mmsi || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+
+      const durationHrs = Number(pv?.durationHrs || 0);
+      if (durationHrs > 0 && durationHrs < 1000) portVisitDurations.push(durationHrs);
+      trackLatest(entry?.end || entry?.start);
+
+      if (vesselMap.has(mmsi)) continue; // Garder l'événement le plus récent par navire unique
+
+      const portName =
+        endAnch?.name ||
+        endAnch?.topDestination ||
+        (endAnch?.id ? String(endAnch.id).replace(/^gab-/i, "").toUpperCase() : "Port Gabon");
+      const portId = String(endAnch?.id || "").toLowerCase();
+      const hub: "Owendo" | "Port-Gentil" =
+        portId.includes("owendo") || portId.includes("libreville") || lat >= -0.15
+          ? "Owendo"
+          : "Port-Gentil";
+      const atDock = Boolean(endAnch?.atDock);
+      const vesselName = (v?.name || "").trim() || `NAVIRE MMSI ${mmsi}`;
+      const vesselType = classifyGfwVessel("port_visit", v?.type || "", vesselName, portId);
+
+      vesselMap.set(mmsi, {
+        mmsi,
+        imo: "Registre GFW",
+        vessel_id_gfw: String(v?.id || ""),
+        vessel_name: vesselName,
+        flag: formatFlag(v?.flag),
+        vessel_type: vesselType,
+        event_type: "port_visit",
+        status_ais: atDock ? `Escale à quai (${portName})` : `Mouillage en rade (${portName})`,
+        hub,
+        terminal_id: String(endAnch?.id || (hub === "Owendo" ? "gab-owendo" : "gab-portgentil")).toUpperCase(),
+        port_name_gfw: portName,
+        cargo_subtype: `Escale Satellite AIS (${durationHrs.toFixed(1)}h • Confiance ${pv?.confidence || "N/A"}/4)`,
+        destination: v?.nextPort?.name || endAnch?.topDestination || portName,
+        destination_region: portName,
+        at_dock: atDock,
+        confidence: String(pv?.confidence || "3"),
+        event_start_utc: entry?.start || "",
+        event_end_utc: entry?.end || "",
+        duration_hours: Number(durationHrs.toFixed(1)),
+        distance_from_shore_km: Number(entry?.distances?.endDistanceFromShoreKm ?? 0),
+        length_m: 0,
+        beam_m: 0,
+        dwt_tonnes: 0,
+        draft_arrival_m: 0,
+        draft_departure_m: 0,
+        delta_draft_m: 0,
+        tpc_tonnes_per_cm: 0,
+        estimated_cargo_tonnes: 0,
+        cargo_value_musd: 0,
+        cargo_value_bn_xaf: 0,
+        wait_hours: atDock ? 0 : Number(durationHrs.toFixed(1)),
+        berth_hours: atDock ? Number(durationHrs.toFixed(1)) : 0,
+        speed_knots: 0,
+        heading_deg: 0,
+        lat: Number(lat.toFixed(5)),
+        lon: Number(lon.toFixed(5)),
+        last_seen_utc: entry?.end || entry?.start || "",
+        data_source: "Global Fishing Watch Satellite AIS v3 (Port Visits)",
       });
-    } catch (err: any) {
-      finish("connection_error", `Erreur d'initialisation WebSocket AISStream.io : ${err?.message || err}`);
-      return;
     }
 
-    const listenTimer = setTimeout(() => {
-      try {
-        ws.terminate();
-      } catch {}
-      if (connected) {
-        finish(
-          messagesCount > 0 ? "connected_live" : "connected_0_vessels",
-          messagesCount > 0
-            ? `Flux AISStream.io actif : ${messagesCount} trame(s) AIS réelle(s) reçue(s) sur la ZEE du Gabon.`
-            : "Connecté à AISStream.io (Abonnement ZEE Gabon confirmé : Owendo, Port-Gentil, Cap Lopez, Gamba, Mayumba) — Aucune trame AIS terrestre reçue sur la fenêtre d'écoute actuelle. Politique zéro donnée fictive appliquée."
-        );
-      } else {
-        finish(
-          "timeout_or_unreachable",
-          "Serveur WebSocket AISStream.io injoignable (délai de connexion dépassé). Aucune position fictive affichée ; l'infrastructure portuaire et les flux marchés/météo marine restent 100 % en direct."
-        );
-      }
-    }, 7800);
+    // 2. Stationnement / Logistique Offshore (Loitering) dans la ZEE du Gabon
+    for (const entry of loiteringRes?.entries || []) {
+      const v = entry?.vessel || {};
+      const mmsi = String(v?.ssvid || "").trim();
+      const lat = Number(entry?.position?.lat);
+      const lon = Number(entry?.position?.lon);
+      if (!mmsi || !Number.isFinite(lat) || !Number.isFinite(lon) || vesselMap.has(mmsi)) continue;
 
-    ws.on("open", () => {
-      connected = true;
-      const subscription = {
-        APIKey: apiKey,
-        BoundingBoxes: [
-          [
-            [-4.5, 6.0],
-            [1.8, 10.6],
-          ],
-        ],
-        FilterMessageTypes: ["PositionReport", "ShipStaticData"],
-      };
-      ws.send(JSON.stringify(subscription));
-    });
+      const loit = entry?.loitering || {};
+      const durationHrs = Number(loit?.totalTimeHours || 0);
+      const avgSpeed = Number(loit?.averageSpeedKnots || 0);
+      const distKm = Number(loit?.averageDistanceFromShoreKm ?? entry?.distances?.startDistanceFromShoreKm ?? 0);
+      trackLatest(entry?.end || entry?.start);
 
-    ws.on("message", (raw: WebSocket.RawData) => {
-      try {
-        const msg = JSON.parse(raw.toString());
-        if (msg?.error) {
-          clearTimeout(listenTimer);
-          try {
-            ws.close();
-          } catch {}
-          finish("api_error", `Erreur renvoyée par AISStream.io : ${msg.error}`);
-          return;
-        }
+      const hub: "Owendo" | "Port-Gentil" = lat >= -0.15 ? "Owendo" : "Port-Gentil";
+      const vesselName = (v?.name || "").trim() || `NAVIRE MMSI ${mmsi}`;
+      const vesselType = classifyGfwVessel("loitering", v?.type || "", vesselName, "");
 
-        const meta = msg?.MetaData;
-        const mmsi = meta?.MMSI ? String(meta.MMSI).trim() : "";
-        const lat = Number(meta?.latitude);
-        const lon = Number(meta?.longitude);
-        if (!mmsi || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
+      vesselMap.set(mmsi, {
+        mmsi,
+        imo: "Registre GFW",
+        vessel_id_gfw: String(v?.id || ""),
+        vessel_name: vesselName,
+        flag: formatFlag(v?.flag),
+        vessel_type: vesselType,
+        event_type: "loitering",
+        status_ais: `Stationnement Offshore (${distKm} km côte)`,
+        hub,
+        terminal_id: hub === "Owendo" ? "GAB-OFFSHORE-N" : "GAB-OFFSHORE-S",
+        port_name_gfw: `ZEE Gabon (${distKm} km côte)`,
+        cargo_subtype: `Stationnement / Transbordement Offshore (${durationHrs.toFixed(1)}h)`,
+        destination: v?.nextPort?.name || "Zone Offshore Gabon",
+        destination_region: "ZEE Gabon",
+        at_dock: false,
+        confidence: "Satellite",
+        event_start_utc: entry?.start || "",
+        event_end_utc: entry?.end || "",
+        duration_hours: Number(durationHrs.toFixed(1)),
+        distance_from_shore_km: distKm,
+        length_m: 0,
+        beam_m: 0,
+        dwt_tonnes: 0,
+        draft_arrival_m: 0,
+        draft_departure_m: 0,
+        delta_draft_m: 0,
+        tpc_tonnes_per_cm: 0,
+        estimated_cargo_tonnes: 0,
+        cargo_value_musd: 0,
+        cargo_value_bn_xaf: 0,
+        wait_hours: Number(durationHrs.toFixed(1)),
+        berth_hours: 0,
+        speed_knots: Number(avgSpeed.toFixed(2)),
+        heading_deg: 0,
+        lat: Number(lat.toFixed(5)),
+        lon: Number(lon.toFixed(5)),
+        last_seen_utc: entry?.end || entry?.start || "",
+        data_source: "Global Fishing Watch Satellite AIS v3 (Loitering)",
+      });
+    }
 
-        messagesCount += 1;
-        const msgType = msg?.MessageType || "";
-        const body = msg?.Message?.[msgType] || {};
-        const prev = LIVE_VESSEL_CACHE.get(mmsi)?.vessel;
+    // 3. Activité Halieutique Industrielle (Fishing) dans la ZEE du Gabon
+    for (const entry of fishingRes?.entries || []) {
+      const v = entry?.vessel || {};
+      const mmsi = String(v?.ssvid || "").trim();
+      const lat = Number(entry?.position?.lat);
+      const lon = Number(entry?.position?.lon);
+      if (!mmsi || !Number.isFinite(lat) || !Number.isFinite(lon) || vesselMap.has(mmsi)) continue;
 
-        const shipName =
-          (meta?.ShipName || "").trim() || prev?.vessel_name || `NAVIRE MMSI ${mmsi}`;
-        const hub: "Owendo" | "Port-Gentil" = lat >= -0.15 ? "Owendo" : "Port-Gentil";
+      const startMs = entry?.start ? new Date(entry.start).getTime() : 0;
+      const endMs = entry?.end ? new Date(entry.end).getTime() : 0;
+      const durationHrs = startMs && endMs && endMs > startMs ? (endMs - startMs) / 3600000 : 0;
+      const distKm = Number(entry?.distances?.startDistanceFromShoreKm ?? 0);
+      trackLatest(entry?.end || entry?.start);
 
-        let speedKnots = prev?.speed_knots ?? 0;
-        let headingDeg = prev?.heading_deg ?? 0;
-        let statusAis = prev?.status_ais ?? "Signal AIS reçu";
-        let imo = prev?.imo ?? "Non transmis";
-        let vesselType = prev?.vessel_type ?? inferVesselType(0, shipName);
-        let destination = prev?.destination ?? "Non transmise";
-        let lengthM = prev?.length_m ?? 0;
-        let beamM = prev?.beam_m ?? 0;
-        let draftM = prev?.draft_departure_m ?? 0;
+      const hub: "Owendo" | "Port-Gentil" = lat >= -0.15 ? "Owendo" : "Port-Gentil";
+      const vesselName = (v?.name || "").trim() || `NAVIRE MMSI ${mmsi}`;
 
-        if (msgType === "PositionReport") {
-          const sog = Number(body?.Sog);
-          if (Number.isFinite(sog)) speedKnots = Number(sog.toFixed(1));
-          const hdg = Number(body?.TrueHeading);
-          const cog = Number(body?.Cog);
-          if (Number.isFinite(hdg) && hdg >= 0 && hdg <= 360) headingDeg = Math.round(hdg);
-          else if (Number.isFinite(cog) && cog >= 0 && cog <= 360) headingDeg = Math.round(cog);
-          statusAis = inferNavStatus(body?.NavigationalStatus, speedKnots);
-        }
+      vesselMap.set(mmsi, {
+        mmsi,
+        imo: "Registre GFW",
+        vessel_id_gfw: String(v?.id || ""),
+        vessel_name: vesselName,
+        flag: formatFlag(v?.flag),
+        vessel_type: "Navire de Pêche (Satellite AIS)",
+        event_type: "fishing",
+        status_ais: `Activité de pêche ZEE Gabon (${distKm} km côte)`,
+        hub,
+        terminal_id: "GAB-ZEE-PECHE",
+        port_name_gfw: `ZEE Gabon (${distKm} km côte)`,
+        cargo_subtype: `Pêche maritime détectée par Satellite (${durationHrs.toFixed(1)}h)`,
+        destination: "ZEE Gabon (FAO 34.3)",
+        destination_region: "ZEE Gabon",
+        at_dock: false,
+        confidence: "Satellite",
+        event_start_utc: entry?.start || "",
+        event_end_utc: entry?.end || "",
+        duration_hours: Number(durationHrs.toFixed(1)),
+        distance_from_shore_km: distKm,
+        length_m: 0,
+        beam_m: 0,
+        dwt_tonnes: 0,
+        draft_arrival_m: 0,
+        draft_departure_m: 0,
+        delta_draft_m: 0,
+        tpc_tonnes_per_cm: 0,
+        estimated_cargo_tonnes: 0,
+        cargo_value_musd: 0,
+        cargo_value_bn_xaf: 0,
+        wait_hours: 0,
+        berth_hours: 0,
+        speed_knots: Number(entry?.fishing?.averageSpeedKnots ?? 0),
+        heading_deg: 0,
+        lat: Number(lat.toFixed(5)),
+        lon: Number(lon.toFixed(5)),
+        last_seen_utc: entry?.end || entry?.start || "",
+        data_source: "Global Fishing Watch Satellite AIS v3 (Fishing)",
+      });
+    }
 
-        if (msgType === "ShipStaticData") {
-          if (body?.ImoNumber && Number(body.ImoNumber) > 0) {
-            imo = String(body.ImoNumber);
-          }
-          if (body?.Type !== undefined) {
-            vesselType = inferVesselType(Number(body.Type), shipName);
-          }
-          if (typeof body?.Destination === "string" && body.Destination.trim()) {
-            destination = body.Destination.trim();
-          }
-          const dim = body?.Dimension;
-          if (dim && typeof dim === "object") {
-            const len = Number(dim.A || 0) + Number(dim.B || 0);
-            const bm = Number(dim.C || 0) + Number(dim.D || 0);
-            if (len > 0) lengthM = len;
-            if (bm > 0) beamM = bm;
-          }
-          const maxDraught = Number(body?.MaximumStaticDraught);
-          if (Number.isFinite(maxDraught) && maxDraught > 0) {
-            draftM = Number(maxDraught.toFixed(2));
-          }
-        }
+    const vessels = Array.from(vesselMap.values()).sort((a, b) =>
+      (b.last_seen_utc || "").localeCompare(a.last_seen_utc || "")
+    );
+    const meanPortVisitHours =
+      portVisitDurations.length > 0
+        ? Number(
+            (
+              portVisitDurations.reduce((acc, val) => acc + val, 0) / portVisitDurations.length
+            ).toFixed(1)
+          )
+        : 0;
 
-        const vessel: LiveVessel = {
-          mmsi,
-          imo,
-          vessel_name: shipName,
-          flag: inferFlagFromMmsi(mmsi),
-          vessel_type: vesselType,
-          status_ais: statusAis,
-          hub,
-          terminal_id: hub === "Owendo" ? "OWD-ZEE" : "POG-ZEE",
-          cargo_subtype: "Télémetrie AIS directe (type transmis par balise)",
-          destination,
-          destination_region: destination !== "Non transmise" ? destination : "Non renseignée",
-          length_m: lengthM,
-          beam_m: beamM,
-          dwt_tonnes: 0,
-          draft_arrival_m: 0,
-          draft_departure_m: draftM,
-          delta_draft_m: 0,
-          tpc_tonnes_per_cm: 0,
-          estimated_cargo_tonnes: 0,
-          cargo_value_musd: 0,
-          cargo_value_bn_xaf: 0,
-          wait_hours: 0,
-          berth_hours: 0,
-          speed_knots: speedKnots,
-          heading_deg: headingDeg,
-          lat: Number(lat.toFixed(5)),
-          lon: Number(lon.toFixed(5)),
-          last_seen_utc: meta?.time_utc || new Date().toISOString(),
-          data_source: "AISStream.io WebSocket Temps Réel",
-        };
-
-        LIVE_VESSEL_CACHE.set(mmsi, { vessel, ts: Date.now() });
-      } catch {
-        // Ignorer une trame malformée sans interrompre le flux
-      }
-    });
-
-    ws.on("error", (err: Error) => {
-      clearTimeout(listenTimer);
-      finish(
-        "timeout_or_unreachable",
-        `Connexion AISStream.io interrompue (${err?.message || "timeout"}). Zéro position fictive affichée.`
-      );
-    });
-
-    ws.on("close", (code: number) => {
-      if (!settled) {
-        clearTimeout(listenTimer);
-        finish(
-          connected ? (messagesCount > 0 ? "connected_live" : "connected_0_vessels") : "timeout_or_unreachable",
-          connected
-            ? `Session AISStream.io clôturée (code ${code}) : ${messagesCount} trame(s) réelle(s) reçue(s).`
-            : `Serveur AISStream.io injoignable (code ${code}). Aucune position fictive affichée.`
-        );
-      }
-    });
-  });
+    return {
+      connected: true,
+      api_key_configured: true,
+      status_code: "connected_live",
+      date_range: `${startDate} → ${endDate}`,
+      total_port_visits_30d: Number(portVisitsRes?.total || 0),
+      total_loitering_30d: Number(loiteringRes?.total || 0),
+      total_fishing_30d: Number(fishingRes?.total || 0),
+      unique_vessels_count: vessels.length,
+      mean_port_visit_hours: meanPortVisitHours,
+      latest_event_utc: latestEventUtc,
+      detail: `Connecté à Global Fishing Watch API v3 (Satellite AIS) : ${vessels.length} navires uniques réels observés sur la ZEE du Gabon (${Number(portVisitsRes?.total || 0)} escales portuaires, ${Number(loiteringRes?.total || 0)} stationnements offshore et ${Number(fishingRes?.total || 0)} événements de pêche sur 30 jours).`,
+      vessels,
+    };
+  } catch (err: any) {
+    return {
+      connected: false,
+      api_key_configured: true,
+      status_code: "api_error",
+      date_range: `${startDate} → ${endDate}`,
+      total_port_visits_30d: 0,
+      total_loitering_30d: 0,
+      total_fishing_30d: 0,
+      unique_vessels_count: 0,
+      mean_port_visit_hours: 0,
+      latest_event_utc: null,
+      detail: `Erreur temporaire Global Fishing Watch API v3 : ${err?.message || err}`,
+      vessels: [] as LiveGfwVessel[],
+    };
+  }
 }
 
 export async function GET(request: NextRequest) {
   const force = request.nextUrl.searchParams.get("force") === "1";
   const now = Date.now();
 
-  let marketsData: any;
-  if (!force && MARKET_CACHE && now - MARKET_CACHE.ts < MARKET_TTL_MS) {
-    marketsData = MARKET_CACHE.data;
-  } else {
-    const [brent, fx, marineOwendo, marineCapLopez] = await Promise.all([
-      fetchLiveBrent(),
-      fetchLiveFx(),
-      fetchLiveMarinePoint(0.281, 9.501, "Estuaire du Komo / Owendo"),
-      fetchLiveMarinePoint(-0.633, 8.702, "Terminal du Cap Lopez / Port-Gentil"),
-    ]);
-    marketsData = { brent, fx, marineOwendo, marineCapLopez };
-    MARKET_CACHE = { ts: now, data: marketsData };
+  if (!force && COMBINED_CACHE && now - COMBINED_CACHE.ts < CACHE_TTL_MS) {
+    return NextResponse.json(COMBINED_CACHE.data, {
+      headers: { "Cache-Control": "no-store, max-age=0" },
+    });
   }
 
-  const aisProbe = await probeAisStreamGabon(force);
+  const [brent, fx, marineOwendo, marineCapLopez, gfw] = await Promise.all([
+    fetchLiveBrent(),
+    fetchLiveFx(),
+    fetchLiveMarinePoint(0.281, 9.501, "Estuaire du Komo / Owendo"),
+    fetchLiveMarinePoint(-0.633, 8.702, "Terminal du Cap Lopez / Port-Gentil"),
+    fetchGlobalFishingWatchGabon(),
+  ]);
 
-  const liveVessels: LiveVessel[] = Array.from(LIVE_VESSEL_CACHE.values()).map((e) => e.vessel);
+  const liveVessels = gfw.vessels;
   const owendoCount = liveVessels.filter((v) => v.hub === "Owendo").length;
   const pogCount = liveVessels.filter((v) => v.hub === "Port-Gentil").length;
 
@@ -507,17 +623,12 @@ export async function GET(request: NextRequest) {
     second: "2-digit",
   });
 
-  const liveBrent = marketsData.brent.brent_usd_bbl;
-  const liveRabi = marketsData.brent.rabi_light_usd_bbl;
-  const liveUsdXaf = marketsData.fx.usd_xaf;
-
-  // Construction de la réponse consolidée : 100 % infrastructure réelle + 100 % flux temps réel + ZÉRO navire fictif
   const payload = {
     ...basePayload,
     metadata: {
       ...basePayload.metadata,
       data_integrity_policy:
-        "100 % Données Réelles — Zéro navire fictif, zéro position simulée. Marchés (Brent, USD/XAF), Météo Marine (Open-Meteo) et AIS (AISStream.io) interrogés en temps réel.",
+        "100 % Données Réelles — Satellite AIS Global Fishing Watch v3 (ZEE & Ports du Gabon), Yahoo Finance (Brent BZ=F), Open ER-API (USD/XAF) et Open-Meteo Marine. Zéro navire fictif.",
       generated_at_utc: serverTimeUtc,
     },
     vessels: liveVessels,
@@ -540,43 +651,65 @@ export async function GET(request: NextRequest) {
       active_vessels_count: liveVessels.length,
       owendo_vessels_count: owendoCount,
       port_gentil_vessels_count: pogCount,
+      total_port_visits_30d: gfw.total_port_visits_30d,
+      total_loitering_30d: gfw.total_loitering_30d,
+      total_fishing_30d: gfw.total_fishing_30d,
       total_hydrostatic_cargo_tonnes: 0,
       total_active_cargo_value_bn_xaf: 0,
-      mean_anchorage_wait_hours: basePayload.kpis_realtime.mean_anchorage_wait_hours,
+      mean_anchorage_wait_hours:
+        gfw.mean_port_visit_hours > 0
+          ? gfw.mean_port_visit_hours
+          : basePayload.kpis_realtime.mean_anchorage_wait_hours,
       mean_ifpp_owendo: basePayload.kpis_realtime.mean_ifpp_owendo,
       mean_ifpp_port_gentil: basePayload.kpis_realtime.mean_ifpp_port_gentil,
       latest_manganese_44_usd_t: basePayload.kpis_realtime.latest_manganese_44_usd_t,
       latest_manganese_44_usd_dmtu: basePayload.kpis_realtime.latest_manganese_44_usd_dmtu,
-      latest_brent_usd_bbl: liveBrent ?? basePayload.kpis_realtime.latest_brent_usd_bbl,
-      latest_rabi_light_usd_bbl: liveRabi ?? basePayload.kpis_realtime.latest_rabi_light_usd_bbl,
+      latest_brent_usd_bbl: brent.brent_usd_bbl ?? basePayload.kpis_realtime.latest_brent_usd_bbl,
+      latest_rabi_light_usd_bbl:
+        brent.rabi_light_usd_bbl ?? basePayload.kpis_realtime.latest_rabi_light_usd_bbl,
       latest_okoume_eur_m3: basePayload.kpis_realtime.latest_okoume_eur_m3,
       latest_bdi_index: basePayload.kpis_realtime.latest_bdi_index,
-      latest_usd_xaf: liveUsdXaf ?? basePayload.kpis_realtime.latest_usd_xaf,
-      brent_is_live: marketsData.brent.live,
-      fx_is_live: marketsData.fx.live,
+      latest_usd_xaf: fx.usd_xaf ?? basePayload.kpis_realtime.latest_usd_xaf,
+      brent_is_live: brent.live,
+      fx_is_live: fx.live,
     },
     live_telemetry: {
       server_time_utc: serverTimeUtc,
       server_time_libreville: serverTimeLibreville,
-      brent_market: marketsData.brent,
-      fx_market: marketsData.fx,
-      marine_owendo: marketsData.marineOwendo,
-      marine_cap_lopez: marketsData.marineCapLopez,
+      brent_market: brent,
+      fx_market: fx,
+      marine_owendo: marineOwendo,
+      marine_cap_lopez: marineCapLopez,
+      gfw_satellite_ais: {
+        api_key_configured: gfw.api_key_configured,
+        connected: gfw.connected,
+        status_code: gfw.status_code,
+        date_range: gfw.date_range,
+        total_port_visits_30d: gfw.total_port_visits_30d,
+        total_loitering_30d: gfw.total_loitering_30d,
+        total_fishing_30d: gfw.total_fishing_30d,
+        unique_vessels_count: gfw.unique_vessels_count,
+        mean_port_visit_hours: gfw.mean_port_visit_hours,
+        latest_event_utc: gfw.latest_event_utc,
+        detail: gfw.detail,
+        bounding_box: "ZEE Gabon [-3.9°S..1.3°N, 8.0°E..10.2°E]",
+      },
+      // Compatibilité avec le badge d'état existant
       aisstream_websocket: {
-        api_key_configured: aisProbe.status !== "api_key_missing",
-        ws_connected: aisProbe.connected,
-        status_code: aisProbe.status,
-        messages_received_count: aisProbe.messagesCount,
+        api_key_configured: gfw.api_key_configured,
+        ws_connected: gfw.connected,
+        status_code: gfw.status_code,
+        messages_received_count: gfw.total_port_visits_30d,
         live_vessels_count: liveVessels.length,
-        detail: aisProbe.detail,
-        bounding_box: "ZEE Gabon [-4.5°S..1.8°N, 6.0°E..10.6°E]",
+        detail: gfw.detail,
+        bounding_box: "ZEE Gabon [-3.9°S..1.3°N, 8.0°E..10.2°E]",
       },
     },
   };
 
+  COMBINED_CACHE = { ts: now, data: payload };
+
   return NextResponse.json(payload, {
-    headers: {
-      "Cache-Control": "no-store, max-age=0",
-    },
+    headers: { "Cache-Control": "no-store, max-age=0" },
   });
 }

@@ -654,19 +654,19 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                     ? `API Temps Réel Actif (${lastSyncTime} Libreville | #${tickCount})`
                     : "Connexion API Temps Réel..."}
                 </span>
-                {dashboard?.live_telemetry?.aisstream_websocket && (
+                {dashboard?.live_telemetry?.gfw_satellite_ais && (
                   <span
                     className={`px-2 py-0.5 text-[10px] font-semibold rounded-md border ${
-                      dashboard.live_telemetry.aisstream_websocket.ws_connected
+                      dashboard.live_telemetry.gfw_satellite_ais.connected
                         ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
                         : "bg-amber-500/15 text-amber-300 border-amber-500/35"
                     }`}
                   >
-                    {dashboard.live_telemetry.aisstream_websocket.ws_connected
-                      ? `AISStream.io : Connecté (${dashboard.live_telemetry.aisstream_websocket.live_vessels_count || 0} navire)`
-                      : dashboard.live_telemetry.aisstream_websocket.status_code === "api_key_missing"
-                      ? "AISStream.io : Clé serveur non configurée"
-                      : "AISStream.io : En attente de signal"}
+                    {dashboard.live_telemetry.gfw_satellite_ais.connected
+                      ? `Global Fishing Watch (Satellite AIS) : ${dashboard.live_telemetry.gfw_satellite_ais.unique_vessels_count} navires | ${dashboard.live_telemetry.gfw_satellite_ais.total_port_visits_30d} escales/30j`
+                      : dashboard.live_telemetry.gfw_satellite_ais.status_code === "api_key_missing"
+                      ? "Global Fishing Watch : Token GFW_API_TOKEN à configurer"
+                      : "Global Fishing Watch : Connexion..."}
                   </span>
                 )}
                 <button
@@ -772,9 +772,9 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
         <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
           <div className={`border rounded-xl p-3 sm:p-4 shadow-md ${bgCard}`}>
             <div className="text-[11px] sm:text-xs text-slate-400 mb-1 flex items-center justify-between gap-1">
-              <span>Flotte AIS (Direct)</span>
+              <span>Flotte Satellite AIS</span>
               <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                AIS LIVE
+                GFW LIVE
               </span>
             </div>
             <div className="text-xl sm:text-2xl font-bold text-white font-mono">
@@ -785,7 +785,10 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
             </div>
             <div className="mt-1 text-[10px] sm:text-[11px] text-amber-300 font-medium truncate">
               {dashboard.kpis_realtime.owendo_vessels_count} Owendo /{" "}
-              {dashboard.kpis_realtime.port_gentil_vessels_count} POG (Zéro fictif)
+              {dashboard.kpis_realtime.port_gentil_vessels_count} POG
+              {dashboard?.kpis_realtime?.total_port_visits_30d
+                ? ` • ${dashboard.kpis_realtime.total_port_visits_30d} escales/30j`
+                : ""}
             </div>
           </div>
 
@@ -957,7 +960,8 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                   { key: "Minéralier (Bulk Carrier)", label: "Minéraliers" },
                   { key: "Pétrolier (Crude Oil Tanker)", label: "Pétroliers & GNL" },
                   { key: "Porte-conteneurs (Container Ship)", label: "Porte-conteneurs" },
-                  { key: "Ravitailleur Offshore (PSV/AHTS)", label: "Offshore" },
+                  { key: "Ravitailleur Offshore (PSV/AHTS)", label: "Offshore / Loitering" },
+                  { key: "Navire de Pêche (Satellite AIS)", label: "Pêche ZEE" },
                 ].map((btn) => (
                   <button
                     key={btn.key}
@@ -1019,7 +1023,7 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                     <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
                       <div>
                         <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                          MMSI {selectedVessel.mmsi} • IMO {selectedVessel.imo}
+                          MMSI {selectedVessel.mmsi} • SATELLITE AIS (GFW)
                         </span>
                         <h2 className="text-lg font-bold text-white mt-1.5">
                           {selectedVessel.vessel_name}
@@ -1037,51 +1041,98 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                     </div>
 
                     <div className={`border rounded-xl p-3.5 space-y-2 text-xs ${bgSubCard}`}>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Statut AIS (Direct) :</span>
-                        <span className="font-semibold text-emerald-300">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-400">Statut Satellite AIS :</span>
+                        <span className="font-semibold text-emerald-300 text-right">
                           {selectedVessel.status_ais}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-400">Port / Zone GFW :</span>
+                        <span className="font-semibold text-amber-300 text-right">
+                          {selectedVessel.port_name_gfw || selectedVessel.terminal_id}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-slate-400">Position GPS réelle :</span>
                         <span className="font-mono text-slate-200">
                           {selectedVessel.lat.toFixed(4)}°, {selectedVessel.lon.toFixed(4)}°
                         </span>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Vitesse / Cap AIS :</span>
-                        <span className="font-mono text-amber-300">
-                          {selectedVessel.speed_knots} kn • {selectedVessel.heading_deg}°
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Destination transmise :</span>
-                        <span className="font-semibold text-sky-300">
-                          {selectedVessel.destination}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Tirant d&apos;eau AIS :</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-400">Distance de la côte :</span>
                         <span className="font-mono text-slate-200">
-                          {selectedVessel.draft_departure_m > 0
-                            ? `${selectedVessel.draft_departure_m} m`
-                            : "Non transmis par la balise"}
+                          {selectedVessel.distance_from_shore_km ?? 0} km
                         </span>
                       </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-400">Durée mesurée :</span>
+                        <span className="font-mono font-bold text-sky-300">
+                          {selectedVessel.duration_hours ?? 0} heures
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-400">Début d&apos;événement :</span>
+                        <span className="font-mono text-[11px] text-slate-300">
+                          {selectedVessel.event_start_utc
+                            ? new Date(selectedVessel.event_start_utc).toLocaleString("fr-FR", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : "--"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-400">Dernière obs. satellite :</span>
+                        <span className="font-mono text-[11px] text-emerald-300">
+                          {selectedVessel.last_seen_utc
+                            ? new Date(selectedVessel.last_seen_utc).toLocaleString("fr-FR", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : "--"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80">
+                        <span className="text-slate-400">Source vérifiée :</span>
+                        <span className="text-[11px] font-semibold text-emerald-300 text-right">
+                          {selectedVessel.data_source || "Global Fishing Watch API v3"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Synthèse Satellite 30 jours + Météo Marine Direct */}
+                    <div className={`border border-sky-500/30 rounded-xl p-3.5 space-y-2 text-xs ${bgSubCard}`}>
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Dimensions AIS :</span>
-                        <span className="font-mono text-slate-200">
-                          {selectedVessel.length_m > 0 && selectedVessel.beam_m > 0
-                            ? `${selectedVessel.length_m} m × ${selectedVessel.beam_m} m`
-                            : "En attente trame statique"}
+                        <span className="font-bold text-sky-300">
+                          Activité ZEE Gabon (30 derniers jours — GFW)
                         </span>
                       </div>
-                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-800/80">
-                        <span className="text-slate-400">Source :</span>
-                        <span className="text-[11px] font-semibold text-emerald-300">
-                          {selectedVessel.data_source || "AISStream.io Temps Réel"}
-                        </span>
+                      <div className="grid grid-cols-3 gap-2 text-center">
+                        <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                          <div className="text-[10px] text-slate-400">Escales Port</div>
+                          <div className="text-sm font-bold text-amber-300 font-mono">
+                            {dashboard?.live_telemetry?.gfw_satellite_ais?.total_port_visits_30d ?? 0}
+                          </div>
+                        </div>
+                        <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                          <div className="text-[10px] text-slate-400">Offshore</div>
+                          <div className="text-sm font-bold text-sky-300 font-mono">
+                            {dashboard?.live_telemetry?.gfw_satellite_ais?.total_loitering_30d ?? 0}
+                          </div>
+                        </div>
+                        <div className="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+                          <div className="text-[10px] text-slate-400">Pêche ZEE</div>
+                          <div className="text-sm font-bold text-cyan-300 font-mono">
+                            {dashboard?.live_telemetry?.gfw_satellite_ais?.total_fishing_30d ?? 0}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1092,35 +1143,34 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                         Politique 100 % Données Réelles
                       </span>
                       <h2 className="text-base font-bold text-white mt-2">
-                        Moniteur Temps Réel — ZEE Gabon
+                        Moniteur Satellite AIS — ZEE Gabon
                       </h2>
                       <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                        Aucune position de navire simulée ou figée n&apos;est affichée. La carte
-                        affiche l&apos;infrastructure portuaire réelle du Gabon (6 terminaux,
-                        chenaux, Transgabonais) et place uniquement les navires captés en direct par
-                        AISStream.io.
+                        Aucune position fictive n&apos;est affichée. La carte interroge Global
+                        Fishing Watch API v3 (Satellite AIS) sur les ports d&apos;Owendo, Cap Lopez,
+                        Port-Gentil et la ZEE du Gabon.
                       </p>
                     </div>
 
-                    {/* État AISStream.io */}
+                    {/* État Global Fishing Watch */}
                     <div className={`border rounded-xl p-3.5 space-y-2 text-xs ${bgSubCard}`}>
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-white">Flux WebSocket AISStream.io</span>
+                        <span className="font-bold text-white">Global Fishing Watch API v3</span>
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                            dashboard?.live_telemetry?.aisstream_websocket?.ws_connected
+                            dashboard?.live_telemetry?.gfw_satellite_ais?.connected
                               ? "bg-emerald-500/20 text-emerald-300"
                               : "bg-amber-500/20 text-amber-300"
                           }`}
                         >
-                          {dashboard?.live_telemetry?.aisstream_websocket?.ws_connected
+                          {dashboard?.live_telemetry?.gfw_satellite_ais?.connected
                             ? "CONNECTÉ"
-                            : "VEILLE / HORS PORTÉE"}
+                            : "EN ATTENTE"}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-300 leading-relaxed">
-                        {dashboard?.live_telemetry?.aisstream_websocket?.detail ||
-                          "Interrogation en cours du flux WebSocket AISStream.io sur la Zone Économique Exclusive du Gabon..."}
+                        {dashboard?.live_telemetry?.gfw_satellite_ais?.detail ||
+                          "Chargement des escales et positions Satellite AIS Global Fishing Watch sur le Gabon..."}
                       </p>
                       <button
                         type="button"
@@ -1129,8 +1179,8 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                         className="w-full mt-1 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition disabled:opacity-50"
                       >
                         {isRefreshingLive
-                          ? "Écoute AISStream.io en cours..."
-                          : "Réinterroger AISStream.io maintenant"}
+                          ? "Interrogation Global Fishing Watch..."
+                          : "Actualiser Global Fishing Watch maintenant"}
                       </button>
                     </div>
 
@@ -1331,7 +1381,10 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                       Porte-conteneurs (Bois Nkok)
                     </option>
                     <option value="Ravitailleur Offshore (PSV/AHTS)">
-                      Ravitailleurs Offshore
+                      Ravitailleurs Offshore / Loitering
+                    </option>
+                    <option value="Navire de Pêche (Satellite AIS)">
+                      Navires de Pêche (ZEE Gabon)
                     </option>
                   </select>
                 </div>
@@ -1342,34 +1395,39 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                   <thead>
                     <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider">
                       <th className="py-3 px-3">Navire &amp; MMSI</th>
-                      <th className="py-3 px-3">Port / Terminal</th>
-                      <th className="py-3 px-3">Type &amp; Filière</th>
-                      <th className="py-3 px-3">Statut AIS</th>
-                      <th className="py-3 px-3 text-right">T_arr → T_dep (ΔT)</th>
-                      <th className="py-3 px-3 text-right">TPC (t/cm)</th>
-                      <th className="py-3 px-3 text-right">Tonnage Jaugé</th>
-                      <th className="py-3 px-3 text-right">Valeur (Mds XAF)</th>
+                      <th className="py-3 px-3">Hub / Port GFW</th>
+                      <th className="py-3 px-3">Catégorie &amp; Source</th>
+                      <th className="py-3 px-3">Statut Satellite AIS</th>
+                      <th className="py-3 px-3 text-right">Durée réelle</th>
+                      <th className="py-3 px-3 text-right">Côte</th>
+                      <th className="py-3 px-3 text-right">Dernière obs. (UTC/LBV)</th>
                       <th className="py-3 px-3 text-center">Action Radar</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60">
                     {filteredVessels.length === 0 && (
                       <tr>
-                        <td colSpan={9} className="py-8 px-4 text-center text-slate-400">
+                        <td colSpan={8} className="py-8 px-4 text-center text-slate-400">
                           <div className="font-semibold text-slate-200 mb-1">
-                            Aucun signal AIS terrestre actuellement en cache sur la ZEE du Gabon
+                            Aucun navire correspondant dans les observations Satellite AIS actuelles
                           </div>
                           <div className="text-[11px] max-w-2xl mx-auto leading-relaxed">
-                            Conformément à la politique 100 % Données Réelles de l&apos;Observatoire,
-                            aucune position fictive ou figée n&apos;est affichée. Dès qu&apos;une
-                            trame réelle est reçue via AISStream.io, le navire apparaît
-                            automatiquement ici et sur la carte.
+                            Les données proviennent exclusivement de Global Fishing Watch API v3
+                            (Satellite AIS sur la ZEE du Gabon — zéro donnée fictive).
                           </div>
                         </td>
                       </tr>
                     )}
                     {filteredVessels.map((v) => {
                       const isKps = v.vessel_type.includes("Karpowership");
+                      const obsLabel = v.last_seen_utc
+                        ? new Date(v.last_seen_utc).toLocaleString("fr-FR", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : "--";
                       return (
                         <tr
                           key={v.mmsi}
@@ -1381,52 +1439,37 @@ Le code complet de cette architecture hybride est ouvert et consultable via le l
                         >
                           <td className="py-3 px-3">
                             <div className="font-bold text-white flex items-center gap-1.5">
-                              {isKps && (
-                                <span className="px-1.5 py-0.5 text-[9px] rounded bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                                  SEEG
-                                </span>
-                              )}
                               {v.vessel_name}
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
-                              MMSI {v.mmsi} • IMO {v.imo} • {v.flag}
+                              MMSI {v.mmsi} • {v.flag}
                             </div>
                           </td>
                           <td className="py-3 px-3">
                             <span className="font-medium text-slate-200">{v.hub}</span>
                             <div className="text-[10px] font-mono text-slate-400">
-                              {v.terminal_id}
+                              {v.port_name_gfw || v.terminal_id}
                             </div>
                           </td>
                           <td className="py-3 px-3">
-                            <div
-                              className={`font-medium ${
-                                isKps ? "text-purple-300" : "text-amber-300"
-                              }`}
-                            >
-                              {v.vessel_type}
-                            </div>
-                            <div className="text-[10px] text-slate-400 truncate max-w-[220px]">
+                            <div className="font-medium text-amber-300">{v.vessel_type}</div>
+                            <div className="text-[10px] text-slate-400 truncate max-w-[230px]">
                               {v.cargo_subtype}
                             </div>
                           </td>
                           <td className="py-3 px-3">
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-950 border border-slate-800 text-slate-200">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-950 border border-slate-800 text-emerald-300">
                               {v.status_ais}
                             </span>
                           </td>
-                          <td className="py-3 px-3 text-right font-mono">
-                            {v.draft_arrival_m}m → {v.draft_departure_m}m{" "}
-                            <span className="text-emerald-400 font-bold">(+{v.delta_draft_m}m)</span>
+                          <td className="py-3 px-3 text-right font-mono font-bold text-white">
+                            {v.duration_hours ?? 0} h
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-slate-300">
-                            {v.tpc_tonnes_per_cm}
+                            {v.distance_from_shore_km ?? 0} km
                           </td>
-                          <td className="py-3 px-3 text-right font-mono font-bold text-white">
-                            {v.estimated_cargo_tonnes.toLocaleString("fr-FR")} t
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono font-bold text-emerald-300">
-                            {v.cargo_value_bn_xaf} Mds
+                          <td className="py-3 px-3 text-right font-mono text-sky-300">
+                            {obsLabel}
                           </td>
                           <td className="py-3 px-3 text-center">
                             <button
